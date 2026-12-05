@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -6,731 +5,1028 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#000000">
 <title>Toaletowy Skoczek</title>
-<script src="https://cdn.tailwindcss.com"></script>
 
 <style>
-/* Reset i podstawowe style ekranu */
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  -webkit-tap-highlight-color: transparent;
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;font-family:Arial,sans-serif;background:#000000;color:white;touch-action:manipulation}
+#game{position:relative;width:100%;height:100%;overflow:hidden;background:#80cfff}
+canvas{display:block;width:100%;height:100%}
+
+/* Styl Liquid Glass */
+.glass{
+  background:rgba(255,255,255,0.14);
+  backdrop-filter:blur(16px) saturate(160%);
+  -webkit-backdrop-filter:blur(16px) saturate(160%);
+  border:1px solid rgba(255,255,255,0.28);
+  box-shadow:0 8px 32px rgba(0,0,0,0.45),inset 0 1px 0 rgba(255,255,255,0.35);
 }
 
-html, body {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  font-family: 'Inter', Arial, sans-serif;
-  background: #000000;
-  color: #ffffff;
-  touch-action: manipulation;
+.screen{
+  position:absolute;inset:0;z-index:10;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(54px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  text-align:center;overflow-y:auto;
+  background:#000000;
 }
-
-#game {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: #80cfff;
+.panel{
+  width:min(450px,100%);
+  padding:20px;
+  border-radius:22px;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  background:#000000;
+  border:1px solid rgba(255,255,255,0.25);
+  box-shadow:0 10px 30px rgba(0,0,0,0.65),inset 0 1px 0 rgba(255,255,255,0.22);
 }
-
-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
+.hidden{display:none!important}
+h1{color:#ffe34c;font-size:clamp(26px,6.5vw,50px);text-shadow:2px 4px 0 rgba(101,69,27,0.85)}
+h2{font-size:clamp(21px,5.5vw,34px)}
+p{line-height:1.45}
+select{
+  width:min(300px,100%);padding:11px 14px;
+  border:1px solid rgba(255,255,255,0.4);border-radius:14px;
+  font-size:15px;
+  background:#000000;
+  color:#ffffff;
 }
-
-/* Styl Liquid Glass dla paneli i przycisków */
-.glass {
-  background: rgba(18, 22, 28, 0.84);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+select option{
+  background:#000000;
+  color:#ffffff;
 }
-
-/* Czarne nakładki ekranów opcji i stanów gry */
-.screen {
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(max(16px, env(safe-area-inset-bottom)) + 44px) max(16px, env(safe-area-inset-left));
-  text-align: center;
-  overflow-y: auto;
-  background: rgba(0, 0, 0, 0.92);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+button{
+  min-width:190px;max-width:100%;padding:12px 20px;border:1px solid rgba(255,255,255,0.35);
+  border-radius:16px;
+  background:rgba(255,219,66,0.9);
+  backdrop-filter:blur(10px);
+  color:#17243a;font-size:16px;font-weight:bold;cursor:pointer;
+  box-shadow:0 5px 15px rgba(0,0,0,0.3),inset 0 1px 0 rgba(255,255,255,0.6);
+  transition:transform .12s ease,background .15s ease;
 }
-
-.panel {
-  width: min(440px, 100%);
-  padding: 20px;
-  border-radius: 22px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  background: rgba(0, 0, 0, 0.88);
+button:hover{background:rgba(255,228,92,0.98)}
+button:active{transform:translateY(2px)}
+.secondary{
+  background:rgba(233,243,255,0.18);
+  color:#ffffff;
 }
+.secondary:hover{background:rgba(233,243,255,0.28)}
 
-.hidden {
-  display: none !important;
-}
-
-h1 {
-  color: #ffe34c;
-  font-size: clamp(26px, 6.5vw, 50px);
-  text-shadow: 2px 4px 0 rgba(101, 69, 27, 0.85);
-}
-
-h2 {
-  font-size: clamp(21px, 5.5vw, 34px);
-}
-
-p {
-  line-height: 1.45;
-}
-
-select {
-  width: min(300px, 100%);
-  padding: 10px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 14px;
-  font-size: 15px;
-  background: #000000;
-  color: #ffffff;
-}
-
-select option {
-  background: #000000;
-  color: #ffffff;
-}
-
-button {
-  min-width: 180px;
-  max-width: 100%;
-  padding: 12px 20px;
-  border: 1px solid rgba(255, 255, 255, 0.32);
-  border-radius: 16px;
-  background: rgba(255, 219, 66, 0.92);
-  backdrop-filter: blur(10px);
-  color: #17243a;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  transition: transform 0.12s ease, background 0.15s ease;
-}
-
-button:hover {
-  background: rgba(255, 228, 92, 1);
-}
-
-button:active {
-  transform: translateY(2px);
-}
-
-.secondary {
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
-}
-
-.secondary:hover {
-  background: rgba(255, 255, 255, 0.24);
-}
-
-.btn-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-}
-
-.btn-row button {
-  min-width: 145px;
-  flex: 1 1 145px;
-  padding: 11px 14px;
-  font-size: 14px;
-}
-
-#hud {
-  position: absolute;
-  z-index: 5;
-  top: max(12px, env(safe-area-inset-top));
-  left: max(12px, env(safe-area-inset-left));
-  right: max(12px, env(safe-area-inset-right));
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: clamp(14px, 3.8vw, 18px);
-  font-weight: bold;
-  pointer-events: none;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
-}
-
-.hudBox {
-  padding: 9px 14px;
-  border-radius: 14px;
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-}
-
-#pauseButton {
-  position: absolute;
-  z-index: 6;
-  top: calc(max(12px, env(safe-area-inset-top)) + 52px);
-  right: max(12px, env(safe-area-inset-right));
-  width: 48px;
-  min-width: 48px;
-  padding: 8px;
-  background: rgba(0, 0, 0, 0.55);
-  color: #ffffff;
-}
-
-#controls {
-  position: absolute;
-  z-index: 5;
-  left: 0;
-  right: 0;
-  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 34px);
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-}
-
-#jumpButton {
-  width: min(175px, 46vw);
-  height: 66px;
-  border-radius: 50px;
-  font-size: clamp(18px, 5vw, 23px);
-  pointer-events: auto;
-}
-
-.small {
-  font-size: 13px;
-  opacity: 0.9;
-}
-
-#toast {
-  position: absolute;
-  z-index: 20;
-  top: 20%;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 12px 18px;
-  border-radius: 14px;
-  display: none;
-}
-
-/* Dolny bąbelek informacji o autorstwie i publikacji */
-#bottomCredit {
-  position: fixed;
-  left: 50%;
-  bottom: max(8px, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  z-index: 15;
-  width: min(640px, calc(100% - 24px));
-  padding: 7px 14px;
-  border-radius: 999px;
-  font-size: clamp(11px, 2.8vw, 13px);
-  line-height: 1.35;
-  text-align: center;
-  color: #ffffff;
-  background: rgba(0, 0, 0, 0.78);
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  pointer-events: none;
-}
-
-/* Sekcja logu aktualizacji i narzędzi */
-.changelog-box {
-  width: 100%;
-  max-height: 240px;
-  overflow-y: auto;
-  text-align: left;
-  padding: 14px;
-  border-radius: 16px;
-  background: rgba(0, 0, 0, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.changelog-version {
-  font-weight: bold;
-  color: #ffe34c;
-  font-size: 15px;
-  margin-top: 8px;
-  margin-bottom: 4px;
-}
-
-.changelog-version:first-child {
-  margin-top: 0;
-}
-
-.changelog-list {
-  list-style: none;
-  padding-left: 4px;
-  font-size: 13.5px;
-  color: #eef6ff;
-}
-
-.changelog-list li {
-  margin-bottom: 4px;
-}
-
-.tool-card {
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  text-align: left;
-  margin-bottom: 8px;
-}
-
-.tool-card:last-child {
-  margin-bottom: 0;
-}
-
-.tool-title {
-  font-weight: bold;
-  color: #ffe34c;
-  font-size: 15px;
-  margin-bottom: 3px;
-}
-
-.tool-desc {
-  font-size: 13.5px;
-  color: #eef6ff;
-  line-height: 1.4;
-}
-
-/* Dopasowanie do ekranów poziomych i niższych */
-@media (max-height: 540px) and (orientation: landscape) {
-  .panel {
-    padding: 12px 16px;
-    gap: 6px;
-  }
-  h1 {
-    font-size: 24px;
-  }
-  button {
-    padding: 9px 14px;
-    font-size: 14px;
-  }
-  #jumpButton {
-    height: 50px;
-  }
-}
-</style>
-</head>
-
+#hud{
+  position:absolute;z-index:5;
+  top:max(12px,env(safe-area-inset-top));
+  left:max(12px,env(safe-area-inset-left));
+  right:max(12px,env(safe-area-inset-right));
+  display:flex;justify-content:space-between;gap:8px;
+  font-size:
 <body>
 <div id="game">
-  <canvas id="canvas"></canvas>
+<canvas id="canvas"></canvas>
 
-  <!-- HUD podczas gry -->
-  <div id="hud" class="hidden">
-    <div class="hudBox" id="scoreText">Punkty: 0</div>
-    <div class="hudBox" id="recordText">Rekord: 0</div>
-  </div>
-
-  <!-- Przyciski sterowania i pauzy -->
-  <button id="pauseButton" class="hidden" aria-label="Pauza">Ⅱ</button>
-  <div id="controls" class="hidden"><button id="jumpButton">SKOK!</button></div>
-  <div id="toast" class="glass"></div>
-
-  <!-- Menu główne -->
-  <section id="menu" class="screen">
-    <div class="panel glass">
-      <h1 id="menuTitle">🚽 TOALETOWY SKOCZEK</h1>
-      <p id="menuSubtitle">Przeskakuj kibelki i zostań mistrzem!</p>
-
-      <label id="languageLabel" for="language">🌍 Język</label>
-      <select id="language">
-        <option value="pl">Polski</option>
-        <option value="en">English</option>
-        <option value="de">Deutsch</option>
-        <option value="es">Español</option>
-        <option value="fr">Français</option>
-        <option value="it">Italiano</option>
-        <option value="pt">Português</option>
-        <option value="nl">Nederlands</option>
-        <option value="uk">Українська</option>
-        <option value="cs">Čeština</option>
-        <option value="ja">日本語</option>
-      </select>
-
-      <label id="cityLabel" for="city">🏙️ Miasto</label>
-      <select id="city">
-        <option value="warsaw" id="cityWarsaw">Warszawa</option>
-        <option value="newyork" id="cityNewYork">Nowy Jork</option>
-        <option value="paris" id="cityParis">Paryż</option>
-        <option value="tokyo" id="cityTokyo">Tokio</option>
-        <option value="london" id="cityLondon">Londyn</option>
-        <option value="dubai" id="cityDubai">Dubaj</option>
-        <option value="rome" id="cityRome">Rzym</option>
-        <option value="rio" id="cityRio">Rio de Janeiro</option>
-      </select>
-
-      <label id="weatherLabel" for="weather">🌦️ Pogoda</label>
-      <select id="weather">
-        <option value="sun" id="weatherSun">☀️ Słonecznie</option>
-        <option value="rain" id="weatherRain">🌧️ Deszcz</option>
-        <option value="snow" id="weatherSnow">❄️ Śnieg</option>
-        <option value="fog" id="weatherFog">🌫️ Mgła</option>
-      </select>
-
-      <button id="startButton">▶ ROZPOCZNIJ GRĘ</button>
-      <div class="btn-row">
-        <button id="changelogButton" class="secondary">📋 LOG AKTUALIZACJI</button>
-        <button id="toolsButton" class="secondary">🛠️ NARZĘDZIA</button>
-      </div>
-      <p id="controlsHint" class="small">Sterowanie: SKOK, dotyk/kliknięcie lub SPACJA.</p>
-      <p id="goalText" class="small">Cel: zdobyć 1000 punktów!</p>
-    </div>
-  </section>
-
-  <!-- Ekran logu aktualizacji -->
-  <section id="changelogScreen" class="screen hidden">
-    <div class="panel glass">
-      <h2 id="changelogTitle">📋 LOG AKTUALIZACJI</h2>
-      <div class="changelog-box">
-        <div class="changelog-version">2.0.0.1</div>
-        <ul class="changelog-list">
-          <li id="log2001_1">• poprawiono licznik rekordów</li>
-          <li id="log2001_2">• dodano liquid Glass</li>
-          <li id="log2001_3">• dodano log aktualizacji</li>
-          <li id="log2001_4">• dodano działalność do innych urządzeń</li>
-          <li id="log2001_5">• dodano bąbelek menu</li>
-        </ul>
-
-        <div class="changelog-version">2.0.0.0</div>
-        <ul class="changelog-list">
-          <li id="log2000_1">• dodano możliwość zmiany języku</li>
-        </ul>
-      </div>
-      <button id="closeChangelogButton" class="secondary">← POWRÓT DO MENU</button>
-    </div>
-  </section>
-
-  <!-- Ekran narzędzi -->
-  <section id="toolsScreen" class="screen hidden">
-    <div class="panel glass">
-      <h2 id="toolsTitle">🛠️ NARZĘDZIA</h2>
-      <p id="toolsIntro" class="small">Narzędzia, dzięki którym powstała ta gra:</p>
-      <div class="changelog-box">
-        <div class="tool-card">
-          <div class="tool-title">✨ Google Gemini</div>
-          <div id="toolGeminiDesc" class="tool-desc">Kod napisany dzięki Google Gemini.</div>
-        </div>
-        <div class="tool-card">
-          <div class="tool-title">🐙 GitHub</div>
-          <div id="toolGithubDesc" class="tool-desc">Została dodana i opublikowana dzięki GitHub.</div>
-        </div>
-      </div>
-      <button id="closeToolsButton" class="secondary">← POWRÓT DO MENU</button>
-    </div>
-  </section>
-
-  <!-- Ekran pauzy -->
-  <section id="pauseScreen" class="screen hidden">
-    <div class="panel glass">
-      <h1 id="pauseTitle">⏸️ PAUZA</h1>
-      <p id="pauseText">Gra została zatrzymana.</p>
-      <button id="continueButton">▶ KONTYNUUJ</button>
-      <button id="pauseMenuButton" class="secondary">MENU GŁÓWNE</button>
-    </div>
-  </section>
-
-  <!-- Ekran końca gry -->
-  <section id="gameOver" class="screen hidden">
-    <div class="panel glass">
-      <h1 id="gameOverTitle">💥 KONIEC GRY!</h1>
-      <h2 id="finalScore">Wynik: 0</h2>
-      <p id="bestScore">Rekord: 0</p>
-      <button id="restartButton">🔄 ZAGRAJ PONOWNIE</button>
-      <button id="backButton" class="secondary">MENU GŁÓWNE</button>
-    </div>
-  </section>
-
-  <!-- Ekran zwycięstwa -->
-  <section id="victory" class="screen hidden">
-    <div class="panel glass">
-      <h1 id="victoryTitle">🏆 WYGRAŁEŚ!</h1>
-      <h2 id="victoryScore">1000 PUNKTÓW!</h2>
-      <p id="victoryText">Jesteś legendą Toaletowego Skoczka!</p>
-      <button id="victoryRestart">🔄 ZAGRAJ PONOWNIE</button>
-      <button id="victoryMenu" class="secondary">MENU GŁÓWNE</button>
-    </div>
-  </section>
-
-  <!-- Dolny bąbelek informacji o autorstwie -->
-  <footer id="bottomCredit">Kod napisany dzięki Google Gemini • Opublikowano dzięki GitHub</footer>
+<div id="hud" class="hidden">
+<div class="hudBox" id="scoreText">Punkty: 0</div>
+<div class="hudBox" id="recordText">Rekord: 0</div>
 </div>
 
+<button id="pauseButton" class="hidden" aria-label="Pauza">Ⅱ</button>
+<div id="controls" class="hidden"><button id="jumpButton">SKOK!</button></div>
+<div id="toast" class="glass"></div>
+
+<section id="menu" class="screen">
+<div class="panel">
+<h1 id="menuTitle">🚽 TOALETOWY SKOCZEK</h1>
+<p id="menuSubtitle">Przeskakuj kibelki i zostań mistrzem!</p>
+
+<label id="languageLabel" for="language">🌍 Język</label>
+<select id="language">
+<option value="pl">Polski</option>
+<option value="en">English</option>
+<option value="de">Deutsch</option>
+<option value="es">Español</option>
+<option value="fr">Français</option>
+<option value="it">Italiano</option>
+<option value="pt">Português</option>
+<option value="nl">Nederlands</option>
+<option value="uk">Українська</option>
+<option value="cs">Čeština</option>
+<option value="ja">日本語</option>
+</select>
+
+<label id="cityLabel" for="city">🏙️ Miasto</label>
+<select id="city">
+<option value="warsaw" id="cityWarsaw">Warszawa</option>
+<option value="newyork" id="cityNewYork">Nowy Jork</option>
+<option value="paris" id="cityParis">Paryż</option>
+<option value="tokyo" id="cityTokyo">Tokio</option>
+<option value="london" id="cityLondon">Londyn</option>
+<option value="dubai" id="cityDubai">Dubaj</option>
+<option value="rome" id="cityRome">Rzym</option>
+<option value="rio" id="cityRio">Rio de Janeiro</option>
+</select>
+
+<label id="weatherLabel" for="weather">🌦️ Pogoda</label>
+<select id="weather">
+<option value="sun" id="weatherSun">☀️ Słonecznie</option>
+<option value="rain" id="weatherRain">🌧️ Deszcz</option>
+<option value="snow" id="weatherSnow">❄️ Śnieg</option>
+<option value="fog" id="weatherFog">🌫️ Mgła</option>
+</select>
+
+<button id="startButton">▶ ROZPOCZNIJ GRĘ</button>
+<button id="changelogButton" class="secondary">📋 LOG AKTUALIZACJI</button>
+<button id="toolsButton" class="secondary">🛠️ NARZĘDZIA</button>
+<p class="small" id="controlsHint">Sterowanie: SKOK, dotyk/kliknięcie lub SPACJA.</p>
+<p class="small" id="goalHint">Cel: zdobyć 1000 punktów!</p>
+</div>
+</section>
+
+<section id="changelogScreen" class="screen hidden">
+<div class="panel">
+<h2 id="changelogTitle">📋 LOG AKTUALIZACJI</h2>
+<div class="info-box">
+<div class="changelog-version">2.0.0.1</div>
+<ul class="changelog-list">
+<li id="cl_2001_1">• poprawiono licznik rekordów</li>
+<li id="cl_2001_2">• dodano liquid Glass</li>
+<li id="cl_2001_3">• dodano log aktualizacji</li>
+<li id="cl_2001_4">• dodano działalność do innych urządzeń</li>
+<li id="cl_2001_5">• dodano bąbelek menu</li>
+</ul>
+
+<div class="changelog-version">2.0.0.0</div>
+<ul class="changelog-list">
+<li id="cl_2000_1">• dodano możliwość zmiany języku</li>
+</ul>
+</div>
+<button id="closeChangelogButton" class="secondary">← POWRÓT DO MENU</button>
+</div>
+</section>
+
+<section id="toolsScreen" class="screen hidden">
+<div class="panel">
+<h2 id="toolsTitle">🛠️ NARZĘDZIA</h2>
+<div class="info-box">
+<div class="tool-item">
+<div class="tool-title" id="toolGeminiTitle">Google Gemini</div>
+<div class="tool-desc" id="toolGeminiDesc">Kod gry został napisany dzięki Google Gemini.</div>
+</div>
+<div class="tool-item">
+<div class="tool-title" id="toolGithubTitle">GitHub</div>
+<div class="tool-desc" id="tool
 <script>
-(function() {
-  "use strict";
+(function(){
+"use strict";
 
-  var canvas = document.getElementById("canvas");
-  var ctx = canvas.getContext("2d");
+var canvas=document.getElementById("canvas");
+var ctx=canvas.getContext("2d");
 
-  var $ = function(id) {
-    return document.getElementById(id);
-  };
+var $=function(id){return document.getElementById(id)};
 
-  // Referencje do ekranów i elementów interfejsu
-  var menu = $("menu");
-  var changelogScreen = $("changelogScreen");
-  var toolsScreen = $("toolsScreen");
-  var pauseScreen = $("pauseScreen");
-  var gameOverScreen = $("gameOver");
-  var victoryScreen = $("victory");
-  var hud = $("hud");
-  var controls = $("controls");
+var menu=$("menu");
+var changelogScreen=$("changelogScreen");
+var toolsScreen=$("toolsScreen");
+var pauseScreen=$("pauseScreen");
+var gameOverScreen=$("gameOver");
+var victoryScreen=$("victory");
+var hud=$("hud");
+var controls=$("controls");
 
-  var menuTitle = $("menuTitle");
-  var menuSubtitle = $("menuSubtitle");
-  var languageLabel = $("languageLabel");
-  var cityLabel = $("cityLabel");
-  var weatherLabel = $("weatherLabel");
-  var controlsHint = $("controlsHint");
-  var goalText = $("goalText");
+var menuTitle=$("menuTitle");
+var menuSubtitle=$("menuSubtitle");
+var languageLabel=$("languageLabel");
+var cityLabel=$("cityLabel");
+var weatherLabel=$("weatherLabel");
+var controlsHint=$("controlsHint");
+var goalHint=$("goalHint");
 
-  var cityWarsaw = $("cityWarsaw");
-  var cityNewYork = $("cityNewYork");
-  var cityParis = $("cityParis");
-  var cityTokyo = $("cityTokyo");
-  var cityLondon = $("cityLondon");
-  var cityDubai = $("cityDubai");
-  var cityRome = $("cityRome");
-  var cityRio = $("cityRio");
+var changelogTitle=$("changelogTitle");
+var cl_2001_1=$("cl_2001_1");
+var cl_2001_2=$("cl_2001_2");
+var cl_2001_3=$("cl_2001_3");
+var cl_2001_4=$("cl_2001_4");
+var cl_2001_5=$("cl_2001_5");
+var cl_2000_1=$("cl_2000_1");
 
-  var weatherSun = $("weatherSun");
-  var weatherRain = $("weatherRain");
-  var weatherSnow = $("weatherSnow");
-  var weatherFog = $("weatherFog");
+var toolsTitle=$("toolsTitle");
+var toolGeminiTitle=$("toolGeminiTitle");
+var toolGeminiDesc=$("toolGeminiDesc");
+var toolGithubTitle=$("toolGithubTitle");
+var toolGithubDesc=$("toolGithubDesc");
 
-  var changelogTitle = $("changelogTitle");
-  var log2001_1 = $("log2001_1");
-  var log2001_2 = $("log2001_2");
-  var log2001_3 = $("log2001_3");
-  var log2001_4 = $("log2001_4");
-  var log2001_5 = $("log2001_5");
-  var log2000_1 = $("log2000_1");
-  var closeChangelogButton = $("closeChangelogButton");
+var pauseTitle=$("pauseTitle");
+var pauseText=$("pauseText");
+var gameOverTitle=$("gameOverTitle");
+var victoryTitle=$("victoryTitle");
+var victoryPoints=$("victoryPoints");
+var victoryText=$("victoryText");
 
-  var toolsButton = $("toolsButton");
-  var toolsTitle = $("toolsTitle");
-  var toolsIntro = $("toolsIntro");
-  var toolGeminiDesc = $("toolGeminiDesc");
-  var toolGithubDesc = $("toolGithubDesc");
-  var closeToolsButton = $("closeToolsButton");
+var scoreText=$("scoreText");
+var recordText=$("recordText");
+var finalScore=$("finalScore");
+var bestScore=$("bestScore");
+var bottomBubble=$("bottomBubble");
 
-  var pauseTitle = $("pauseTitle");
-  var pauseText = $("pauseText");
-  var continueButton = $("continueButton");
-  var pauseMenuButton = $("pauseMenuButton");
+var startButton=$("startButton");
+var changelogButton=$("changelogButton");
+var closeChangelogButton=$("closeChangelogButton");
+var toolsButton=$("toolsButton");
+var closeToolsButton=$("closeToolsButton");
+var jumpButton=$("jumpButton");
+var pauseButton=$("pauseButton");
+var continueButton=$("continueButton");
+var restartButton=$("restartButton");
+var backButton=$("backButton");
+var pauseMenuButton=$("pauseMenuButton");
+var victoryRestart=$("victoryRestart");
+var victoryMenu=$("victoryMenu");
 
-  var gameOverTitle = $("gameOverTitle");
-  var backButton = $("backButton");
+var citySelect=$("city");
+var weatherSelect=$("weather");
+var languageSelect=$("language");
 
-  var victoryTitle = $("victoryTitle");
-  var victoryScore = $("victoryScore");
-  var victoryText = $("victoryText");
-  var victoryRestart = $("victoryRestart");
-  var victoryMenu = $("victoryMenu");
-  var bottomCredit = $("bottomCredit");
+var WIN_SCORE=1000;
+var width=0;
+var height=0;
+var dpr=1;
 
-  var scoreText = $("scoreText");
-  var recordText = $("recordText");
-  var finalScore = $("finalScore");
-  var bestScore = $("bestScore");
+var running=false;
+var paused=false;
+var gameEnded=false;
 
-  var startButton = $("startButton");
-  var changelogButton = $("changelogButton");
-  var jumpButton = $("jumpButton");
-  var pauseButton = $("pauseButton");
-  var restartButton = $("restartButton");
+var score=0;
+var record=0;
+var speed=6;
+var frame=0;
+var obstacleTimer=0;
+var animationId=0;
+var lastTime=0;
 
-  var citySelect = $("city");
-  var weatherSelect = $("weather");
-  var languageSelect = $("language");
+var selectedCity="warsaw";
+var selectedWeather="sun";
+var selectedLanguage="pl";
 
-  // Stałe i stan gry
-  var WIN_SCORE = 1000;
-  var width = 0;
-  var height = 0;
-  var dpr = 1;
+var obstacles=[];
+var particles=[];
 
-  var running = false;
-  var paused = false;
-  var gameEnded = false;
+var player={
+x:75,
+y:0,
+width:44,
+height:58,
+velocityY:0,
+grounded:true
+};
 
-  var score = 0;
-  var record = 0;
-  var speed = 6;
-  var frame = 0;
-  var obstacleTimer = 0;
-  var animationId = 0;
-  var lastTime = 0;
+var gravity=0.75;
+var jumpPower=-15;
 
-  var selectedCity = "warsaw";
-  var selectedWeather = "sun";
-  var selectedLanguage = "pl";
+var translations={
+pl:{
+title:"Toaletowy Skoczek",
+menuTitle:"🚽 TOALETOWY SKOCZEK",
+menuSubtitle:"Przeskakuj kibelki i zostań mistrzem!",
+languageLabel:"🌍 Język",
+cityLabel:"🏙️ Miasto",
+weatherLabel:"🌦️ Pogoda",
+cities:{warsaw:"Warszawa",newyork:"Nowy Jork",paris:"Paryż",tokyo:"Tokio",london:"Londyn",dubai:"Dubaj",rome:"Rzym",rio:"Rio de Janeiro"},
+weathers:{sun:"☀️ Słonecznie",rain:"🌧️ Deszcz",snow:"❄️ Śnieg",fog:"🌫️ Mgła"},
+score:"Punkty",record:"Rekord",jump:"SKOK!",
+start:"ROZPOCZNIJ GRĘ",restart:"ZAGRAJ PONOWNIE",
+changelog:"LOG AKTUALIZACJI",tools:"NARZĘDZIA",backToMenu:"← POWRÓT DO MENU",mainMenu:"MENU GŁÓWNE",
+continueGame:"▶ KONTYNUUJ",
+controlsHint:"Sterowanie: SKOK, dotyk/kliknięcie lub SPACJA.",
+goalHint:"Cel: zdobyć 1000 punktów!",
+cl_2001_1:"• poprawiono licznik rekordów",
+cl_2001_2:"• dodano liquid Glass",
+cl_2001_3:"• dodano log aktualizacji",
+cl_2001_4:"• dodano działalność do innych urządzeń",
+cl_2001_5:"• dodano bąbelek menu",
+cl_2000_1:"• dodano możliwość zmiany języku",
+toolGeminiTitle:"Google Gemini",
+toolGeminiDesc:"Kod gry został napisany dzięki Google Gemini.",
+toolGithubTitle:"GitHub",
+toolGithubDesc:"Gra została opublikowana dzięki GitHub.",
+pauseTitle:"⏸️ PAUZA",pauseText:"Gra została zatrzymana.",
+gameOverTitle:"💥 KONIEC GRY!",result:"Wynik",
+victoryTitle:"🏆 WYGRAŁEŚ!",victoryPoints:"1000 PUNKTÓW!",
+victoryText:"Jesteś legendą Toaletowego Skoczka!",
+bottomBubble:"Kod napisany dzięki Google Gemini • Opublikowano dzięki GitHub"
+},
+en:{
+title:"Toilet Jumper",
+menuTitle:"🚽 TOILET JUMPER",
+menuSubtitle:"Jump over toilets and become a champion!",
+languageLabel:"🌍 Language",
+cityLabel:"🏙️ City",
+weatherLabel:"🌦️ Weather",
+cities:{warsaw:"Warsaw",newyork:"New York",paris:"Paris",tokyo:"Tokyo",london:"London",dubai:"Dubai",rome:"Rome",rio:"Rio de Janeiro"},
+weathers:{sun:"☀️ Sunny",rain:"🌧️ Rain",snow:"❄️ Snow",fog:"🌫️ Fog"},
+score:"Score",record:"Record",jump:"JUMP!",
+start:"START GAME",restart:"PLAY AGAIN",
+changelog:"CHANGELOG",tools:"TOOLS",backToMenu:"← BACK TO MENU",mainMenu:"MAIN MENU",
+continueGame:"▶ CONTINUE",
+controlsHint:"Controls: JUMP, tap/click, or SPACE.",
+goalHint:"Goal: reach 1000 points!",
+cl_2001_1:"• fixed record counter",
+cl_2001_2:"• added Liquid Glass",
+cl_2001_3:"• added changelog",
+cl_2001_4:"• added support for other devices",
+cl_2001_5:"• added menu bubble",
+cl_2000_1:"• added language switching",
+toolGeminiTitle:"Google Gemini",
+toolGeminiDesc:"The game code was written thanks to Google Gemini.",
+toolGithubTitle:"GitHub",
+toolGithubDesc:"The game was published thanks to GitHub.",
+pauseTitle:"⏸️ PAUSE",pauseText:"The game has been paused.",
+gameOverTitle:"💥 GAME OVER!",result:"Score",
+victoryTitle:"🏆 YOU WON!",victoryPoints:"1000 POINTS!",
+victoryText:"You are a legend of Toilet Jumper!",
+bottomBubble:"Code written thanks to Google Gemini • Published thanks to GitHub"
+},
+de:{
+title:"Toiletten-Springer",
+menuTitle:"🚽 TOILETTEN-SPRINGER",
+menuSubtitle:"Springe über Toiletten und werde Meister!",
+languageLabel:"🌍 Sprache",
+cityLabel:"🏙️ Stadt",
+weatherLabel:"🌦️ Wetter",
+cities:{warsaw:"Warschau",newyork:"New York",paris:"Paris",tokyo:"Tokio",london:"London",dubai:"Dubai",rome:"Rom",rio:"Rio de Janeiro"},
+weathers:{sun:"☀️ Sonnig",rain:"🌧️ Regen",snow:"❄️ Schnee",fog:"🌫️ Nebel"},
+score:"Punkte",record:"Rekord",jump:"SPRINGEN!",
+start:"SPIEL STARTEN",restart:"NOCHMAL SPIELEN",
+changelog:"CHANGELOG",tools
+function loadRecord(){
+try{
+var val=Number(localStorage.getItem("toaletowySkoczekRecord"));
+return Number.isFinite(val)&&val>=0?Math.floor(val):0;
+}catch(e){return 0}
+}
 
-  var obstacles = [];
-  var particles = [];
+function saveRecord(){
+if(score>record){
+record=score;
+try{localStorage.setItem("toaletowySkoczekRecord",String(record))}
+catch(e){}
+}
+updateHUD();
+}
 
-  var player = {
-    x: 75,
-    y: 0,
-    width: 44,
-    height: 58,
-    velocityY: 0,
-    grounded: true
-  };
+record=loadRecord();
 
-  var gravity = 0.75;
-  var jumpPower = -15;
+function groundY(){
+return height-Math.max(115,height*.17);
+}
 
-  // Słownik pełnych tłumaczeń UI dla wszystkich 11 języków
-  var translations = {
-    pl: {
-      pageTitle: "Toaletowy Skoczek",
-      menuTitle: "🚽 TOALETOWY SKOCZEK",
-      menuSubtitle: "Przeskakuj kibelki i zostań mistrzem!",
-      languageLabel: "🌍 Język",
-      cityLabel: "🏙️ Miasto",
-      weatherLabel: "🌦️ Pogoda",
-      cities: {
-        warsaw: "Warszawa",
-        newyork: "Nowy Jork",
-        paris: "Paryż",
-        tokyo: "Tokio",
-        london: "Londyn",
-        dubai: "Dubaj",
-        rome: "Rzym",
-        rio: "Rio de Janeiro"
-      },
-      weathers: {
-        sun: "☀️ Słonecznie",
-        rain: "🌧️ Deszcz",
-        snow: "❄️ Śnieg",
-        fog: "🌫️ Mgła"
-      },
-      scoreLabel: "Punkty",
-      recordLabel: "Rekord",
-      finalScoreLabel: "Wynik",
-      jump: "SKOK!",
-      start: "ROZPOCZNIJ GRĘ",
-      restart: "ZAGRAJ PONOWNIE",
-      mainMenu: "MENU GŁÓWNE",
-      changelog: "LOG AKTUALIZACJI",
-      tools: "NARZĘDZIA",
-      toolsIntro: "Narzędzia, dzięki którym powstała ta gra:",
-      toolGeminiDesc: "Kod napisany dzięki Google Gemini.",
-      toolGithubDesc: "Została dodana i opublikowana dzięki GitHub.",
-      backToMenu: "← POWRÓT DO MENU",
-      controlsHint: "Sterowanie: SKOK, dotyk/kliknięcie lub SPACJA.",
-      goalText: "Cel: zdobyć 1000 punktów!",
-      pauseAria: "Pauza",
-      pauseTitle: "⏸️ PAUZA",
-      pauseText: "Gra została zatrzymana.",
-      continueBtn: "▶ KONTYNUUJ",
-      gameOverTitle: "💥 KONIEC GRY!",
-      victoryTitle: "🏆 WYGRAŁEŚ!",
-      victoryScore: "1000 PUNKTÓW!",
-      victoryText: "Jesteś legendą Toaletowego Skoczka!",
-      log2001_1: "• poprawiono licznik rekordów",
-      log2001_2: "• dodano liquid Glass",
-      log2001_3: "• dodano log aktualizacji",
-      log2001_4: "• dodano działalność do innych urządzeń",
-      log2001_5: "• dodano bąbelek menu",
-      log2000_1: "• dodano możliwość zmiany języku",
-      bottomCredit: "Kod napisany dzięki Google Gemini • Opublikowano dzięki GitHub"
-    },
-    en: {
-      pageTitle: "Toilet Jumper",
-      menuTitle: "🚽 TOILET JUMPER",
-      menuSubtitle: "Jump over toilets and become the champion!",
-      languageLabel: "🌍 Language",
-      cityLabel: "🏙️ City",
-      weatherLabel: "🌦️ Weather",
-      cities: {
-        warsaw: "Warsaw",
-        newyork: "New York",
-        paris: "Paris",
-        tokyo: "Tokyo",
-        london: "London",
-        dubai: "Dubai",
-        rome: "Rome",
-        rio: "Rio de Janeiro"
-      },
-      weathers: {
-        sun: "☀️ Sunny",
-        rain: "🌧️ Rain",
-        snow: "❄️ Snow",
-        fog: "🌫️ Fog"
-      },
-      scoreLabel: "Score",
-      recordLabel: "Record",
-      finalScoreLabel: "Score",
-      jump: "JUMP!",
-      start: "START GAME",
-      restart: "PLAY AGAIN",
-      mainMenu: "MAIN MENU",
-      changelog: "CHANGELOG",
-      tools: "TOOLS",
-      toolsIntro: "Tools that made this game possible:",
-      toolGeminiDesc: "Code written thanks to Google Gemini.",
-      toolGithubDesc: "Added and published thanks to GitHub.",
-      backToMenu: "← BACK TO MENU",
-      controlsHint: "Controls: JUMP, tap/click, or SPACE.",
-      goalText: "Goal: reach 1000 points!",
-      pauseAria: "Pause",
-      pauseTitle: "⏸️ PAUSED",
-      pauseText: "The game has been paused.",
-      continueBtn: "▶ CONTINUE",
-      gameOverTitle: "💥 GAME OVER!",
-      victoryTitle: "🏆 YOU WON!",
-      victoryScore: "1000 POINTS!",
-      victoryText: "You are a legend of Toilet Jumper!",
-      log2001_1: "• fixed the record counter",
-      log2001_2: "• added Liquid Glass",
-      log2001_3: "• added changelog",
-      log2001_4: "• added compatibility with other devices",
-      log2001_5: "• added menu bubble",
-      log2000_1: "• added the ability to change language",
-      bottomCredit: "Code written thanks to Google Gemini • Published thanks to GitHub"
-    },
-    de: {
-      pageTitle: "Toiletten-Springer",
-      menuTitle: "🚽 TOILETTEN-SPRINGER",
-      menuSubtitle: "Springe über Klos und werde zum Meister!",
-      languageLabel: "🌍 Sprache",
-      cityLabel: "🏙️ Stadt",
-      weatherLabel: "🌦️ Wetter",
-      cities: {
-        warsaw: "Warschau",
-        newyork: "New York",
-        paris: "Paris",
-        tokyo: "Tokio",
-        london: "London",
-        dubai: "Dubai",
-        rome: "Rom",
-        rio: "Rio de Janeiro"
-      },
-      weathers: {
-   
+function streetY(){
+return groundY()+50;
+}
+
+function resizeCanvas(){
+width=window.innerWidth;
+height=window.innerHeight;
+dpr=Math.min(window.devicePixelRatio||1,2);
+canvas.width=Math.floor(width*dpr);
+canvas.height=Math.floor(height*dpr);
+ctx.setTransform(dpr,0,0,dpr,0,0);
+player.x=Math.max(40,Math.min(110,width*0.12));
+var floor=streetY();
+if(player.grounded||player.y>floor-player.height){
+player.y=floor-player.height;
+player.grounded=true;
+}
+for(var i=0;i<obstacles.length;i++){
+obstacles[i].y=floor-obstacles[i].h;
+}
+if(!running)draw();
+}
+
+window.addEventListener("resize",resizeCanvas);
+window.addEventListener("orientationchange",function(){
+setTimeout(resizeCanvas,120);
+});
+
+window.addEventListener("storage",function(e){
+if(e.key==="toaletowySkoczekRecord"){
+record=Math.max(record,loadRecord());
+updateHUD();
+}
+});
+
+function random(min,max){
+return Math.random()*(max-min)+min;
+}
+
+function updateHUD(){
+var t=translations[selectedLanguage]||translations.pl;
+scoreText.textContent=t.score+": "+score;
+recordText.textContent=t.record+": "+record;
+finalScore.textContent=t.result+": "+score;
+bestScore.textContent=t.record+": "+record;
+}
+
+function translateInterface(){
+var t=translations[selectedLanguage]||translations.pl;
+document.documentElement.lang=selectedLanguage;
+document.title=t.title;
+
+menuTitle.textContent=t.menuTitle;
+menuSubtitle.textContent=t.menuSubtitle;
+languageLabel.textContent=t.languageLabel;
+cityLabel.textContent=t.cityLabel;
+weatherLabel.textContent=t.weatherLabel;
+
+$("cityWarsaw").textContent=t.cities.warsaw;
+$("cityNewYork").textContent=t.cities.newyork;
+$("cityParis").textContent=t.cities.paris;
+$("cityTokyo").textContent=t.cities.tokyo;
+$("cityLondon").textContent=t.cities.london;
+$("cityDubai").textContent=t.cities.dubai;
+$("cityRome").textContent=t.cities.rome;
+$("cityRio").textContent=t.cities.rio;
+
+$("weatherSun").textContent=t.weathers.sun;
+$("weatherRain").textContent=t.weathers.rain;
+$("weatherSnow").textContent=t.weathers.snow;
+$("weatherFog").textContent=t.weathers.fog;
+
+jumpButton.textContent=t.jump;
+startButton.textContent="▶ "+t.start;
+restartButton.textContent="🔄 "+t.restart;
+victoryRestart.textContent="🔄 "+t.restart;
+changelogButton.textContent="📋 "+t.changelog;
+toolsButton.textContent="🛠️ "+t.tools;
+closeChangelogButton.textContent=t.backToMenu;
+closeToolsButton.textContent=t.backToMenu;
+backButton.textContent=t.mainMenu;
+pauseMenuButton.textContent=t.mainMenu;
+victoryMenu.textContent=t.mainMenu;
+continueButton.textContent=t.continueGame;
+
+controlsHint.textContent=t.controlsHint;
+goalHint.textContent=t.goalHint;
+
+changelogTitle.textContent="📋 "+t.changelog;
+cl_2001_1.textContent=t.cl_2001_1;
+cl_2001_2.textContent=t.cl_2001_2;
+cl_2001_3.textContent=t.cl_2001_3;
+cl_2001_4.textContent=t.cl_2001_4;
+cl_2001_5.textContent=t.cl_2001_5;
+cl_2000_1.textContent=t.cl_2000_1;
+
+toolsTitle.textContent="🛠️ "+t.tools;
+toolGeminiTitle.textContent=t.toolGeminiTitle;
+toolGeminiDesc.textContent=t.toolGeminiDesc;
+toolGithubTitle.textContent=t.toolGithubTitle;
+toolGithubDesc.textContent=t.toolGithubDesc;
+
+pauseTitle.textContent=t.pauseTitle;
+pauseText.textContent=t.pauseText;
+gameOverTitle.textContent=t.gameOverTitle;
+victoryTitle.textContent=t.victoryTitle;
+victoryPoints.textContent=t.victoryPoints;
+victoryText.textContent=t.victoryText;
+bottomBubble.textContent=t.bottomBubble;
+
+updateHUD();
+}
+
+function showOnly(screen){
+[menu,changelogScreen,toolsScreen,pauseScreen,gameOverScreen,victoryScreen].forEach(function(item){
+item.classList.add("hidden");
+});
+if(screen)screen.classList.remove("hidden");
+}
+
+function drawSky(){
+var gradient=ctx.createLinearGradient(0,0,0,height);
+if(selectedWeather==="sun"){
+gradient.addColorStop(0,"#42b7ff");
+gradient.addColorStop(1,"#d6f4ff");
+}else if(selectedWeather==="rain"){
+gradient.addColorStop(0,"#526b80");
+gradient.addColorStop(1,"#a5b8c5");
+}else if(selectedWeather==="snow"){
+gradient.addColorStop(0,"#829fb8");
+gradient.addColorStop(1,"#edf7ff");
+}else{
+gradient.addColorStop(0,"#9daeb6");
+gradient.addColorStop(1,"#dbe1e4");
+}
+ctx.fillStyle=gradient;
+ctx.fillRect(0,0,width,height);
+}
+
+function drawSun(){
+if(selectedWeather!=="sun")return;
+ctx.fillStyle="#ffe45c";
+ctx.beginPath();
+ctx.arc(Math.max(70,width-80),90,38,0,Math.PI*2);
+ctx.fill();
+}
+
+function drawCloud(x,y,s){
+ctx.save();
+ctx.translate(x,y);
+ctx.scale(s,s);
+ctx.fillStyle="rgba(255,255,255,.85)";
+ctx.beginPath();
+ctx.arc(0,0,20,0,Math.PI*2);
+ctx.arc(25,-10,28,0,Math.PI*2);
+ctx.arc(55,0,21,0,Math.PI*2);
+ctx.fill();
+ctx.restore();
+}
+
+function drawClouds(){
+drawCloud((width*.15-frame*.25)%(width+150),100,.9);
+drawCloud((width*.55-frame*.17)%(width+150),150,.7);
+drawCloud((width*.85-frame*.20)%(width+150),75,1);
+}
+
+function drawBuildings(){
+var base=groundY();
+var palettes={
+warsaw:["#667e90","#7893a5"],
+newyork:["#526c83","#71889b"],
+paris:["#b58e75","#c5a48d"],
+tokyo:["#657e9d","#8a9db5"],
+london:["#77818b","#a0a4a5"],
+dubai:["#b69d7a","#d0b48b"],
+rome:["#b58b6c","#d1a687"],
+rio:["#6f8c78","#91a987"]
+};
+var palette=palettes[selectedCity]||palettes.warsaw;
+var bw=75;
+var offset=(frame*speed*.15)%bw;
+for(var x=-bw;x<width+bw;x+=bw){
+var index=Math.floor((x+offset+1000)/bw);
+var h=100+Math.abs((index*53)%130);
+if(selectedCity==="newyork"||selectedCity==="dubai")h+=45;
+if(selectedCity==="paris")h-=20;
+ctx.fillStyle=palette[Math.abs(index)%2];
+ctx.fillRect(x-offset,base-h,bw-5,h);
+ctx.fillStyle="rgba(255,235,170,.7)";
+for(var wy=base-h+15;wy<base-15;wy+=25){
+for(var wx=x-offset+10;wx<x-offset+bw-15;wx+=22){
+ctx.fillRect(wx,wy,9,12);
+}
+}
+}
+}
+
+function drawLandmark(){
+var base=groundY();
+var x=width*.70;
+ctx.save();
+if(selectedCity==="warsaw"){
+ctx.fillStyle="#dfe6eb";
+ctx.fillRect(x,base-205,60,205);
+ctx.fillRect(x+18,base-235,25,30);
+ctx.fillRect(x+28,base-265,5,30);
+}else if(selectedCity==="paris"){
+ctx.strokeStyle="#574a40";
+ctx.lineWidth=8;
+ctx.beginPath();
+ctx.moveTo(x,base);
+ctx.lineTo(x+35,base-220);
+ctx.lineTo(x+70,base);
+ctx.stroke();
+}else if(selectedCity==="newyork"){
+ctx.fillStyle="#49657c";
+ctx.fillRect(x,base-205,70,205);
+ctx.beginPath();
+ctx.moveTo(x,base-205);
+ctx.lineTo(x+35,base-270);
+ctx.lineTo(x+70,base-205);
+ctx.fill();
+}else if(selectedCity==="tokyo"){
+ctx.fillStyle="#f2f2f2";
+ctx.fillRect(x+25,base-210,12,210);
+ctx.fillRect(x+12,base-160,38,8);
+ctx.fillRect(x+12,base-110,38,8);
+ctx.fillRect(x+12,base-60,38,8);
+}else if(selectedCity==="london"){
+ctx.fillStyle="#d4b35c";
+ctx.fillRect(x,base-175,75,175);
+ctx.fillRect(x+15,base-205,45,30);
+}else if(selectedCity==="dubai"){
+ctx.fillStyle="#d5bd92";
+ctx.beginPath();
+ctx.moveTo(x+10,base);
+ctx.lineTo(x+35,base-320);
+ctx.lineTo(x+60,base);
+ctx.fill();
+}else if(selectedCity==="rome"){
+ctx.fillStyle="#c49b76";
+ctx.fillRect(x,base-95,85,95);
+}else if(selectedCity==="rio"){
+ctx.fillStyle="#728d7c";
+ctx.beginPath();
+ctx.arc(x+35,base-165,45,0,Math.PI*2);
+ctx.fill();
+}
+ctx.restore();
+}
+
+function drawGround(){
+var y=groundY();
+var midStreet=streetY();
+ctx.fillStyle="#4c9a45";
+ctx.fillRect(0,y,width,18);
+ctx.fillStyle="#777";
+ctx.fillRect(0,y+18,width,height-y);
+ctx.fillStyle="#c2c2c2";
+for(var x=-100;x<width+100;x+=90){
+var lineX=(x-frame*speed)%(width+90);
+ctx.fillRect(lineX,midStreet-2,38,5);
+}
+}
+
+function drawPlayer(){
+var p=player;
+ctx.save();
+ctx.fillStyle="#ffcc85";
+ctx.fillRect(p.x+9,p.y,29,29);
+ctx.fillStyle="#54351f";
+ctx.fillRect(p.x+8,p.y,30,7);
+ctx.fillStyle="#171717";
+ctx.fillRect(p.x+17,p.y+12,4,5);
+ctx.fillRect(p.x+29,p.y+12,4,5);
+ctx.strokeStyle="#9d3d35";
+ctx.lineWidth=2;
+ctx.beginPath();
+ctx.arc(p.x+25,p.y+18,6,.15,Math.PI-.15);
+ctx.stroke();
+ctx.fillStyle="#168bd0";
+ctx.fillRect(p.x+5,p.y+29,38,22);
+ctx.fillStyle="#ffcc85";
+ctx.fillRect(p.x,p.y+31,7,17);
+ctx.fillRect(p.x+41,p.y+31,7,17);
+ctx.fillStyle="#273c91";
+ctx.fillRect(p.x+7,p.y+51,14,7);
+ctx.fillRect(p.x+28,p.y+51,14,7);
+ctx.restore();
+}
+
+function drawToilet(x,y,s){
+ctx.save();
+ctx.translate(x,y);
+ctx.scale(s,s);
+ctx.fillStyle="rgba(0,0,0,.22)";
+ctx.fillRect(0,68,65,5);
+ctx.fillStyle="#e9f2f7";
+ctx.fillRect(35,0,25,35);
+ctx.fillStyle="#fff";
+ctx.fillRect(32,-5,31,7);
+ctx.fillStyle="#fff";
+ctx.beginPath();
+ctx.moveTo(5,30);
+ctx.lineTo(52,30);
+ctx.lineTo(58,48);
+ctx.quadraticCurveTo(57,69,35,70);
+ctx.lineTo(18,70);
+ctx.quadraticCurveTo(2,65,5,30);
+ctx.fill();
+ctx.fillStyle="#c8dce7";
+ctx.beginPath();
+ctx.ellipse(28,35,28,9,0,0,Math.PI*2);
+ctx.fill();
+ctx.fillStyle="#dce9ef";
+ctx.fillRect(18,64,27,7);
+ctx.restore();
+}
+
+function drawWeather(){
+if(selectedWeather==="rain"){
+ctx.strokeStyle="rgba(220,240,255,.55)";
+ctx.lineWidth=2;
+for(var i=0;i<70;i++){
+var x=(i*97+frame*5)%width;
+var y=(i*53+frame*9)%height;
+ctx.beginPath();
+ctx.moveTo(x,y);
+ctx.lineTo(x-5,y+15);
+ctx.stroke();
+}
+}else if(selectedWeather==="snow"){
+ctx.fillStyle="rgba(255,255,255,.8)";
+for(var j=0;j<45;j++){
+var sx=(j*79+Math.sin(frame*.02+j)*15)%width;
+var sy=(j*47+frame*1.5)%height;
+ctx.beginPath();
+ctx.arc(sx,sy,2+(j%3),0,Math.PI*2);
+ctx.fill();
+}
+}else if(selectedWeather==="fog"){
+ctx.fillStyle="rgba(235,240,240,.22)";
+for(var k=0;k<5;k++){
+ctx.fillRect(0,k*height/5+Math.sin(frame*.01+k)*10,width,35);
+}
+}
+}
+
+function drawObstacles(){
+var floorY=streetY();
+obstacles.forEach(function(o){
+drawToilet(o.x,floorY-o.h,1);
+});
+}
+
+function draw(){
+if(!ctx||!width||!height)return;
+drawSky();
+drawSun();
+drawClouds();
+drawBuildings();
+drawLandmark();
+drawGround();
+drawObstacles();
+drawPlayer();
+drawWeather();
+drawParticles();
+}
+
+function spawnParticles(){
+for(var i=0;i<10;i++){
+particles.push({
+x:player.x+20,
+y:player.y+player.height,
+vx:random(-3,3),
+vy:random(-4,-1),
+life:25
+});
+}
+}
+
+function jump(){
+if(!running||paused||gameEnded)return;
+if(player.grounded){
+player.velocityY=jumpPower;
+player.grounded=false;
+spawnParticles();
+}
+}
+
+function createObstacle(){
+var h=72;
+var y=streetY()-h;
+obstacles.push({x:width+30,y:y,w:65,h:h,passed:false});
+}
+
+function updatePlayer(delta){
+player.velocityY+=gravity*delta;
+player.y+=player.velocityY*delta;
+var floor=streetY()-player.height;
+if(player.y>=floor){
+player.y=floor;
+player.velocityY=0;
+player.grounded=true;
+}
+}
+
+function updateObstacles(delta){
+obstacleTimer+=delta;
+var interval=Math.max(48,95-score*.035);
+if(obstacleTimer>interval){
+createObstacle();
+obstacleTimer=0;
+}
+for(var i=obstacles.length-1;i>=0;i--){
+var o=obstacles[i];
+o.x-=speed*delta;
+o.y=streetY()-o.h;
+if(!o.passed&&o.x+o.w<player.x){
+o.passed=true;
+score=Math.min(WIN_SCORE,score+1);
+saveRecord();
+}
+if(o.x+o.w<0)obstacles.splice(i,1);
+}
+}
+
+function checkCollision(){
+var px=player.x+7;
+var py=player.y+5;
+var pw=player.width-14;
+var ph=player.height-7;
+for(var i=0;i<obstacles.length;i++){
+var o=obstacles[i];
+var oy=streetY()-o.h;
+if(px<o.x+o.w-7&&px+pw>o.x+8&&py<oy+o.h-5&&py+ph>oy+15){
+endGame();
+return;
+}
+}
+}
+
+function updateParticles(delta){
+for(var i=particles.length-1;i>=0;i--){
+var p=particles[i];
+p.x+=p.vx*delta;
+p.y+=p.vy*delta;
+p.life-=delta;
+if(p.life<=0)particles.splice(i,1);
+}
+}
+
+function drawParticles(){
+particles.forEach(function(p){
+ctx.globalAlpha=Math.max(0,p.life/25);
+ctx.fillStyle="#ffe34c";
+ctx.fillRect(p.x,p.y,5,5);
+});
+ctx.globalAlpha=1;
+}
+
+function update(delta){
+if(!running||paused||gameEnded)return;
+frame+=delta;
+speed=Math.min(12,6+score*.006);
+updatePlayer(delta);
+updateObstacles(delta);
+updateParticles(delta);
+checkCollision();
+if(score>=WIN_SCORE)winGame();
+}
+
+function gameLoop(timestamp){
+if(!running||paused)return;
+var delta=lastTime?Math.min((timestamp-lastTime)/16.67,2):1;
+lastTime=timestamp;
+update(delta);
+draw();
+if(running&&!paused)animationId=requestAnimationFrame(gameLoop);
+}
+
+function startGame(){
+cancelAnimationFrame(animationId);
+record=Math.max(record,loadRecord());
+score=0;
+speed=6;
+frame=0;
+obstacleTimer=0;
+obstacles=[];
+particles=[];
+player.y=streetY()-player.height;
+player.velocityY=0;
+player.grounded=true;
+running=true;
+paused=false;
+gameEnded=false;
+lastTime=0;
+showOnly(null);
+hud.classList.remove("hidden");
+controls.classList.remove("hidden");
+pauseButton.classList.remove("hidden");
+updateHUD();
+animationId=requestAnimationFrame(gameLoop);
+}
+
+function endGame(){
+if(gameEnded)return;
+gameEnded=true;
+running=false;
+paused=false;
+cancelAnimationFrame(animationId);
+saveRecord();
+hud.classList.add("hidden");
+controls.classList.add("hidden");
+pauseButton.classList.add("hidden");
+updateHUD();
+showOnly(gameOverScreen);
+draw();
+}
+
+function winGame(){
+if(gameEnded)return;
+score=WIN_SCORE;
+saveRecord();
+gameEnded=true;
+running=false;
+paused=false;
+cancelAnimationFrame(animationId);
+hud.classList.add("hidden");
+controls.classList.add("hidden");
+pauseButton.classList.add("hidden");
+showOnly(victoryScreen);
+draw();
+}
+
+function pauseGame(){
+if(!running||paused||gameEnded)return;
+paused=true;
+cancelAnimationFrame(animationId);
+showOnly(pauseScreen);
+}
+
+function resumeGame(){
+if(!running||!paused)return;
+paused=false;
+showOnly(null);
+lastTime=0;
+animationId=requestAnimationFrame(gameLoop);
+}
+
+function returnToMenu(){
+running=false;
+paused=false;
+gameEnded=false;
+cancelAnimationFrame(animationId);
+hud.classList.add("hidden");
+controls.classList.add("hidden");
+pauseButton.classList.add("hidden");
+showOnly(menu);
+draw();
+}
+
+function setOptions(){
+selectedCity=citySelect.value;
+selectedWeather=weatherSelect.value;
+selectedLanguage=languageSelect.value;
+translateInterface();
+draw();
+}
+
+startButton.addEventListener("click",function(){
+setOptions();
+startGame();
+});
+
+changelogButton.addEventListener("click",function(){
+showOnly(changelogScreen);
+});
+
+closeChangelogButton.addEventListener("click",function(){
+showOnly(menu);
+});
+
+toolsButton.addEventListener("click",function(){
+showOnly(toolsScreen);
+});
+
+closeToolsButton.addEventListener("click",function(){
+showOnly(menu);
+});
+
+jumpButton.addEventListener("pointerdown",function(e){
+e.preventDefault();
+jump();
+});
+jumpButton.addEventListener("click",function(e){
+if(e.detail===0)jump();
+});
+
+pauseButton.addEventListener("click",pauseGame);
+continueButton.addEventListener("click",resumeGame);
+restartButton.addEventListener("click",startGame);
+backButton.addEventListener("click",returnToMenu);
+pauseMenuButton.addEventListener("click",returnToMenu);
+victoryRestart.addEventListener("click",startGame);
+victoryMenu.addEventListener("click",returnToMenu);
+
+citySelect.addEventListener("change",function(){
+selectedCity=citySelect.value;
+draw();
+});
+
+weatherSelect.addEventListener("change",function(){
+selectedWeather=weatherSelect.value;
+draw();
+});
+
+languageSelect.addEventListener("change",function(){
+selectedLanguage=languageSelect.value;
+translateInterface();
+});
+
+window.addEventListener("keydown",function(event){
+if(event.code==="Space"||event.code==="ArrowUp"||event.code==="KeyW"){
+event.preventDefault();
+jump();
+}
+if(event.code==="Escape"){
+if(!changelogScreen.classList.contains("hidden")||!toolsScreen.classList.contains("hidden"))showOnly(menu);
+else if(running&&!paused)pauseGame();
+else if(paused)resumeGame();
+}
+if(event.code==="Enter"&&gameEnded)startGame();
+});
+
+canvas.addEventListener("pointerdown",function(){
+jump();
+});
+
+document.addEventListener("visibilitychange",function(){
+if(document.hidden&&running&&!paused)pauseGame();
+});
+
+function initialize(){
+resizeCanvas();
+translateInterface();
+updateHUD();
+draw();
+}
+
+initialize();
+
+})();
+</script>
+</body>
+</html>
