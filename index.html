@@ -2,1030 +2,295 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#000000">
-<title>Toaletowy Skoczek</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#14243b">
+<title>Toaletowy Skoczek 2.0.0.2</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;overflow:hidden;font-family:Arial,sans-serif;background:#000000;color:white;touch-action:manipulation}
-#game{position:relative;width:100%;height:100%;overflow:hidden;background:#80cfff}
-canvas{display:block;width:100%;height:100%}
-
-/* Styl Liquid Glass */
-.glass{
-  background:rgba(255,255,255,0.14);
-  backdrop-filter:blur(16px) saturate(160%);
-  -webkit-backdrop-filter:blur(16px) saturate(160%);
-  border:1px solid rgba(255,255,255,0.28);
-  box-shadow:0 8px 32px rgba(0,0,0,0.45),inset 0 1px 0 rgba(255,255,255,0.35);
-}
-
-.screen{
-  position:absolute;inset:0;z-index:10;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:12px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(54px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
-  text-align:center;overflow-y:auto;
-  background:#000000;
-}
-.panel{
-  width:min(450px,100%);
-  padding:20px;
-  border-radius:22px;
-  display:flex;flex-direction:column;align-items:center;gap:10px;
-  background:#000000;
-  border:1px solid rgba(255,255,255,0.25);
-  box-shadow:0 10px 30px rgba(0,0,0,0.65),inset 0 1px 0 rgba(255,255,255,0.22);
-}
-.hidden{display:none!important}
-h1{color:#ffe34c;font-size:clamp(26px,6.5vw,50px);text-shadow:2px 4px 0 rgba(101,69,27,0.85)}
-h2{font-size:clamp(21px,5.5vw,34px)}
-p{line-height:1.45}
-select{
-  width:min(300px,100%);padding:11px 14px;
-  border:1px solid rgba(255,255,255,0.4);border-radius:14px;
-  font-size:15px;
-  background:#000000;
-  color:#ffffff;
-}
-select option{
-  background:#000000;
-  color:#ffffff;
-}
-button{
-  min-width:190px;max-width:100%;padding:12px 20px;border:1px solid rgba(255,255,255,0.35);
-  border-radius:16px;
-  background:rgba(255,219,66,0.9);
-  backdrop-filter:blur(10px);
-  color:#17243a;font-size:16px;font-weight:bold;cursor:pointer;
-  box-shadow:0 5px 15px rgba(0,0,0,0.3),inset 0 1px 0 rgba(255,255,255,0.6);
-  transition:transform .12s ease,background .15s ease;
-}
-button:hover{background:rgba(255,228,92,0.98)}
-button:active{transform:translateY(2px)}
-.secondary{
-  background:rgba(233,243,255,0.18);
-  color:#ffffff;
-}
-.secondary:hover{background:rgba(233,243,255,0.28)}
-
-#hud{
-  position:absolute;z-index:5;
-  top:max(12px,env(safe-area-inset-top));
-  left:max(12px,env(safe-area-inset-left));
-  right:max(12px,env(safe-area-inset-right));
-  display:flex;justify-content:space-between;gap:8px;
-  font-size:
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b2c;color:#f5f8ff;font-family:Arial,Helvetica,sans-serif}
+button,select{font:inherit}
+button{border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:13px 18px;color:#fff;background:linear-gradient(145deg,#34577c,#203a59);box-shadow:0 5px 16px #0005;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid #8bd5ff;outline-offset:3px}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.55;cursor:wait}
+.screen{position:absolute;inset:0;display:none;overflow:auto;padding:20px;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 0%,#29466a 0,#14243b 55%,#0d1727 100%)}
+.screen.active{display:flex}
+.panel{width:min(720px,100%);max-height:100%;overflow:auto;padding:clamp(18px,4vw,32px);border:1px solid #ffffff30;border-radius:26px;background:#172b43dc;box-shadow:0 18px 60px #0007;backdrop-filter:blur(12px)}
+h1{font-size:clamp(30px,7vw,54px);line-height:1.05;margin:0 0 10px;text-align:center}
+h2{font-size:clamp(24px,5vw,34px);margin:0 0 16px}
+.subtitle{text-align:center;color:#c5d5e8;margin:0 0 22px}
+.menu-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.menu-buttons button{min-height:54px;font-weight:bold}
+.small-note{font-size:13px;color:#b9c9dc;text-align:center;margin-top:18px}
+.kibel-ai{margin-top:24px;padding:16px;border:1px solid #ffffff30;border-radius:20px;background:#ffffff0b}
+.kibel-ai h2{font-size:22px;text-align:center;margin:0 0 8px}
+.kibel-ai-chat{height:190px;overflow-y:auto;padding:10px;border-radius:14px;background:#0b1727aa;border:1px solid #ffffff20;display:flex;flex-direction:column;gap:8px}
+.kibel-ai-message{max-width:90%;padding:9px 12px;border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4;font-size:14px}
+.kibel-ai-message.bot{align-self:flex-start;background:#294766;color:#fff}
+.kibel-ai-message.user{align-self:flex-end;background:#17618a;color:#fff}
+.kibel-ai-controls{display:flex;gap:7px;margin-top:10px}
+.kibel-ai-controls input{min-width:0;flex:1;padding:12px;border-radius:12px;border:1px solid #ffffff35;background:#0e1c2d;color:white}
+.kibel-ai-controls button{padding:10px 12px}
+#kibelAIMicrophone{min-width:46px}
+#kibelAIStatus{margin:8px 0 0}
+.kibel-ai-examples{display:none;flex-direction:column;gap:8px;margin-top:10px}
+.kibel-ai-examples button{text-align:left;padding:10px 12px;border-radius:12px;background:#203d5c}
+@media(max-width:420px){.kibel-ai-controls{flex-wrap:wrap}.kibel-ai-controls input{flex-basis:100%}.kibel-ai-controls button{flex:1}}
+.field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:7px;color:#dce8f6}
+select{width:100%;padding:12px;border-radius:12px;border:1px solid #ffffff35;background:#0e1c2d;color:white}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.actions button{flex:1}
+.content{line-height:1.55;color:#e3edf8}
+.content li{margin:8px 0}
+.update-list{display:grid;gap:9px}
+.update-item{padding:11px 13px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff09}
+.update-note{padding:13px;border-radius:12px;background:#294766;color:#e3edf8}
+#gameScreen{padding:0;overflow:hidden;background:#101b2c}
+#gameCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
+.hudbox{padding:9px 13px;border:1px solid #ffffff45;border-radius:13px;background:#102239d9;font-weight:bold;box-shadow:0 4px 12px #0005}
+.game-controls{position:absolute;left:12px;right:12px;bottom:14px;display:flex;justify-content:space-between;gap:12px;align-items:end}
+.game-controls button{min-width:76px}
+#jumpButton{font-size:20px;font-weight:bold;min-width:130px;min-height:62px;background:linear-gradient(145deg,#1685bb,#14547f)}
+#overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:#07111dcc}
+#overlay.show{display:flex}
+.overlay-panel{text-align:center;width:min(440px,100%);padding:26px;border-radius:24px;background:#19324f;border:1px solid #ffffff35}
+.overlay-panel h2{margin-bottom:8px}
+kbd{padding:3px 7px;border-radius:6px;background:#071727;border:1px solid #ffffff30}
+@media(min-width:900px){.panel{padding:34px}}
+</style>
+</head>
 <body>
-<div id="game">
-<canvas id="canvas"></canvas>
 
-<div id="hud" class="hidden">
-<div class="hudBox" id="scoreText">Punkty: 0</div>
-<div class="hudBox" id="recordText">Rekord: 0</div>
-</div>
-
-<button id="pauseButton" class="hidden" aria-label="Pauza">Ⅱ</button>
-<div id="controls" class="hidden"><button id="jumpButton">SKOK!</button></div>
-<div id="toast" class="glass"></div>
-
-<section id="menu" class="screen">
+<section class="screen active" id="menuScreen" aria-label="Menu główne">
 <div class="panel">
-<h1 id="menuTitle">🚽 TOALETOWY SKOCZEK</h1>
-<p id="menuSubtitle">Przeskakuj kibelki i zostań mistrzem!</p>
-
-<label id="languageLabel" for="language">🌍 Język</label>
-<select id="language">
-<option value="pl">Polski</option>
-<option value="en">English</option>
-<option value="de">Deutsch</option>
-<option value="es">Español</option>
-<option value="fr">Français</option>
-<option value="it">Italiano</option>
-<option value="pt">Português</option>
-<option value="nl">Nederlands</option>
-<option value="uk">Українська</option>
-<option value="cs">Čeština</option>
-<option value="ja">日本語</option>
-</select>
-
-<label id="cityLabel" for="city">🏙️ Miasto</label>
-<select id="city">
-<option value="warsaw" id="cityWarsaw">Warszawa</option>
-<option value="newyork" id="cityNewYork">Nowy Jork</option>
-<option value="paris" id="cityParis">Paryż</option>
-<option value="tokyo" id="cityTokyo">Tokio</option>
-<option value="london" id="cityLondon">Londyn</option>
-<option value="dubai" id="cityDubai">Dubaj</option>
-<option value="rome" id="cityRome">Rzym</option>
-<option value="rio" id="cityRio">Rio de Janeiro</option>
-</select>
-
-<label id="weatherLabel" for="weather">🌦️ Pogoda</label>
-<select id="weather">
-<option value="sun" id="weatherSun">☀️ Słonecznie</option>
-<option value="rain" id="weatherRain">🌧️ Deszcz</option>
-<option value="snow" id="weatherSnow">❄️ Śnieg</option>
-<option value="fog" id="weatherFog">🌫️ Mgła</option>
-</select>
-
-<button id="startButton">▶ ROZPOCZNIJ GRĘ</button>
-<button id="changelogButton" class="secondary">📋 LOG AKTUALIZACJI</button>
-<button id="toolsButton" class="secondary">🛠️ NARZĘDZIA</button>
-<p class="small" id="controlsHint">Sterowanie: SKOK, dotyk/kliknięcie lub SPACJA.</p>
-<p class="small" id="goalHint">Cel: zdobyć 1000 punktów!</p>
+<h1>🚽 Toaletowy Skoczek</h1>
+<p class="subtitle">Wersja 2.0.0.2</p>
+<div class="menu-buttons">
+<button id="startButton">▶ Rozpocznij grę</button>
+<button data-screen="instructionsScreen">❔ Instrukcja</button>
+<button data-screen="updatesScreen">📋 Log aktualizacji</button>
+<button data-screen="settingsScreen">⚙ Ustawienia</button>
+<button data-screen="aboutScreen">ⓘ O grze</button>
+<button id="feedbackButton">💬 Wyślij opinię</button>
+<button id="betaButton">🧪 Wypróbuj wersję BETA</button>
+</div>
+<p class="small-note">Przeskakuj toalety i zdobądź 1000 punktów!</p>
+<div class="kibel-ai" id="kibelAI">
+<h2>🤖 Zapytaj się Kibel AI</h2>
+<p class="small-note">Asystent gry Toaletowy Skoczek</p>
+<div id="kibelAIChat" class="kibel-ai-chat" role="log" aria-live="polite">
+<div class="kibel-ai-message bot">Cześć! Jestem Kibel AI. Mogę pomóc Ci w sprawach gry. 🚽</div>
+</div>
+<div class="kibel-ai-controls">
+<input id="kibelAIInput" type="text" maxlength="1000" placeholder="Napisz wiadomość..." aria-label="Wiadomość do Kibel AI">
+<button id="kibelAIMicrophone" type="button" aria-label="Mów do Kibel AI">🎤</button>
+<button id="kibelAISend" type="button">Wyślij</button>
+</div>
+<p id="kibelAIStatus" class="small-note" aria-live="polite">Asystent gry jest gotowy.</p>
+<button id="kibelAIExamples" type="button" aria-expanded="false" aria-controls="kibelAIExamplesList" style="width:100%;margin-top:10px">❓ Przykładowe pytania</button>
+<div id="kibelAIExamplesList" class="kibel-ai-examples">
+<button class="ai-example" type="button">Dzięki czemu powstał Kibel AI?</button>
+<button class="ai-example" type="button">Jak wysłać opinię?</button>
+<button class="ai-example" type="button">Jak zmienić ustawienia?</button>
+<button class="ai-example" type="button">Jak zdobyć 1000 punktów?</button>
+<button class="ai-example" type="button">Jak włączyć dźwięk?</button>
+<button class="ai-example" type="button">Jak działa system rekordów?</button>
+<button class="ai-example" type="button">Jak sterować na komputerze?</button>
+<button class="ai-example" type="button">Co nowego w wersji 2.0.0.2?</button>
+</div>
+</div>
 </div>
 </section>
 
-<section id="changelogScreen" class="screen hidden">
+<section class="screen" id="instructionsScreen">
 <div class="panel">
-<h2 id="changelogTitle">📋 LOG AKTUALIZACJI</h2>
-<div class="info-box">
-<div class="changelog-version">2.0.0.1</div>
-<ul class="changelog-list">
-<li id="cl_2001_1">• poprawiono licznik rekordów</li>
-<li id="cl_2001_2">• dodano liquid Glass</li>
-<li id="cl_2001_3">• dodano log aktualizacji</li>
-<li id="cl_2001_4">• dodano działalność do innych urządzeń</li>
-<li id="cl_2001_5">• dodano bąbelek menu</li>
-</ul>
-
-<div class="changelog-version">2.0.0.0</div>
-<ul class="changelog-list">
-<li id="cl_2000_1">• dodano możliwość zmiany języku</li>
-</ul>
-</div>
-<button id="closeChangelogButton" class="secondary">← POWRÓT DO MENU</button>
+<h2>❔ Instrukcja gry</h2>
+<div class="content">
+<ol>
+<li>Naciśnij „Rozpocznij grę”.</li><li>Przeskakuj nad każdą nadjeżdżającą toaletą.</li><li>Za każdą ominiętą toaletę otrzymujesz 1 punkt.</li><li>Kolizja z przeszkodą kończy rozgrywkę.</li><li>Celem jest zdobycie 1000 punktów. Rekord jest zapisywany na urządzeniu.</li>
+</ol>
+<h3>Sterowanie zależnie od urządzenia</h3>
+<ul><li><b>Telefon:</b> dotknij ekranu lub przycisku „SKOK!”.</li><li><b>Tablet:</b> dotknij ekranu lub przycisku „SKOK!”.</li><li><b>Komputer:</b> naciśnij <kbd>Spacja</kbd> albo <kbd>↑</kbd>.</li><li><b>Telewizor:</b> użyj pilota — OK, Enter lub ↑; ← i → przechodzą między opcjami.</li><li><b>Konsola:</b> użyj przycisku potwierdzenia lub strzałki w górę.</li></ul>
+<p><b>Pauza:</b> wybierz przycisk „Pauza” albo naciśnij P lub Esc.</p><p>Wskazówka: wykonuj skok odpowiednio wcześnie. Nie musisz przytrzymywać przycisku.</p>
+</div><div class="actions"><button data-back>← Wróć do menu</button></div>
 </div>
 </section>
 
-<section id="toolsScreen" class="screen hidden">
+<section class="screen" id="updatesScreen">
 <div class="panel">
-<h2 id="toolsTitle">🛠️ NARZĘDZIA</h2>
-<div class="info-box">
-<div class="tool-item">
-<div class="tool-title" id="toolGeminiTitle">Google Gemini</div>
-<div class="tool-desc" id="toolGeminiDesc">Kod gry został napisany dzięki Google Gemini.</div>
+<h2>📋 Dziennik aktualizacji</h2><div class="content">
+<h3>🚽 Wersja 2.0.0.2</h3><p>Nowości i ulepszenia:</p><div class="update-list">
+<div class="update-item">🤖 Dodano Kibel AI — inteligentnego asystenta gry.</div><div class="update-item">💬 Dodano czat tekstowy z Kibel AI.</div><div class="update-item">🎤 Dodano obsługę mikrofonu i rozpoznawania mowy w obsługiwanych przeglądarkach.</div><div class="update-item">☁️ Przygotowano połączenie z modelem AI za pośrednictwem Cloudflare Worker.</div><div class="update-item">💾 Dodano zapisywanie i wczytywanie ustawień.</div><div class="update-item">❓ Dodano przykładowe pytania do Kibel AI.</div><div class="update-item">🧪 Dodano przycisk „Wypróbuj wersję BETA”, który prowadzi do otwartej wersji testowej gry.</div>
 </div>
-<div class="tool-item">
-<div class="tool-title" id="toolGithubTitle">GitHub</div>
-<div class="tool-desc" id="tool
+<h3>🚽 Wersja 2.0.0.1</h3><p>Lista funkcji i ulepszeń gry:</p><div class="update-list">
+<div class="update-item">✨ Ulepszony interfejs w stylu Liquid Glass.</div><div class="update-item">🏙️ Wybór jednego z 8 miast.</div><div class="update-item">🌦️ Wybór pogody: słońce, deszcz, śnieg i mgła.</div><div class="update-item">🌍 Wybór spośród 11 języków.</div><div class="update-item">🔊 Efekty dźwiękowe.</div><div class="update-item">🔉 Regulacja głośności.</div><div class="update-item">📱 Wybór trybu urządzenia.</div><div class="update-item">♿ Opcja dostępności w ustawieniach.</div><div class="update-item">🏆 Zapisywanie najlepszego wyniku.</div><div class="update-item">📊 Aktualizowanie punktacji po każdym przeskoczeniu toalety.</div><div class="update-item">⏸️ Pauza i wznawianie gry.</div><div class="update-item">🔄 Ponowne rozpoczęcie rozgrywki.</div><div class="update-item">🎉 Ekran zwycięstwa po zdobyciu 1000 punktów.</div><div class="update-item">📋 Dziennik aktualizacji.</div><div class="update-item">❔ Rozbudowana instrukcja obsługi.</div>
+</div>
+<h3>ℹ️ Informacja o funkcjach</h3><div class="update-note">Wybór języka i opcja dostępności są obecne w menu, ale ich pełne działanie nie zostało jeszcze zaimplementowane.</div>
+<h3>Wersja 2.0.0.0.0</h3><ul><li>Rozbudowane menu.</li><li>Wybór języka, miasta i pogody.</li><li>Cel gry: 1000 punktów.</li></ul>
+<h3>Wersja 1.0.0.0.0</h3><ul><li>Pierwsza podstawowa wersja gry.</li><li>Przeskakiwanie toalet i zdobywanie punktów.</li></ul>
+</div><div class="actions"><button data-back>← Wróć do menu</button></div>
+</div>
+</section>
+
+<section class="screen" id="settingsScreen">
+<div class="panel"><h2>⚙ Ustawienia</h2><div class="field-grid">
+<label class="field">Język<select id="languageSelect"><option value="pl">Polski</option><option value="en">English</option><option value="de">Deutsch</option><option value="es">Español</option><option value="fr">Français</option><option value="it">Italiano</option><option value="pt">Português</option><option value="nl">Nederlands</option><option value="uk">Українська</option><option value="cs">Čeština</option><option value="ja">日本語</option></select></label>
+<label class="field">Miasto<select id="citySelect"><option value="warsaw">Warszawa</option><option value="newyork">Nowy Jork</option><option value="paris">Paryż</option><option value="tokyo">Tokio</option><option value="london">Londyn</option><option value="dubai">Dubaj</option><option value="rome">Rzym</option><option value="rio">Rio de Janeiro</option></select></label>
+<label class="field">Pogoda<select id="weatherSelect"><option value="sun">Słońce</option><option value="rain">Deszcz</option><option value="snow">Śnieg</option><option value="fog">Mgła</option></select></label>
+<label class="field">Tryb urządzenia<select id="deviceSelect"><option value="phone">Telefon</option><option value="tablet">Tablet</option><option value="computer">Komputer</option><option value="tv">Telewizor</option><option value="console">Konsola</option></select></label>
+<label class="field">Dźwięk<select id="soundSelect"><option value="on">Włączony</option><option value="off">Wyłączony</option></select></label>
+<label class="field">Głośność<select id="volumeSelect"><option value="0.25">25%</option><option value="0.5">50%</option><option value="0.75" selected>75%</option><option value="1">100%</option></select></label>
+<label class="field">Tryb dostępności<select id="accessSelect"><option value="off">Wyłączony</option><option value="on">Włączony</option></select></label>
+</div>
+<p class="content">Tryb dostępności pokazuje dodatkowe ostrzeżenie o zbliżającej się przeszkodzie. Nie włącza ani nie wyłącza systemowego TalkBacka.</p>
+<p id="settingsStatus" class="small-note" aria-live="polite">Ustawienia zostaną wczytane automatycznie. Zapisz zmiany przyciskiem poniżej.</p>
+<div class="actions"><button id="saveSettingsButton" type="button">💾 Zapisz ustawienia</button><button id="resetSettingsButton" type="button">↩ Przywróć domyślne</button><button data-back>← Wróć do menu</button></div>
+</div>
+</section>
+
+<section class="screen" id="aboutScreen"><div class="panel"><h2>ⓘ O grze</h2><div class="content"><p>Toaletowy Skoczek to prosta gra zręcznościowa. Twoim zadaniem jest przeskakiwanie toalet. Każda ominięta przeszkoda daje jeden punkt. Spróbuj zdobyć 1000 punktów!</p><p>Wersja: 2.0.0.2</p></div><div class="actions"><button data-back>← Wróć do menu</button></div></div></section>
+
+<section class="screen" id="gameScreen" aria-label="Gra">
+<canvas id="gameCanvas"></canvas><div class="hud"><div class="hudbox">Wynik: <span id="score">0</span></div><div class="hudbox">Rekord: <span id="best">0</span></div></div>
+<div class="game-controls"><button id="pauseButton">Ⅱ Pauza</button><button id="jumpButton">SKOK!</button></div>
+<div id="overlay"><div class="overlay-panel"><h2 id="overlayTitle">Pauza</h2><p id="overlayText">Gra została wstrzymana.</p><div class="actions"><button id="resumeButton">Wznów</button><button id="restartButton">Od nowa</button><button id="menuButton">Menu</button></div></div></div>
+</section>
+
 <script>
 (function(){
 "use strict";
+var screens=document.querySelectorAll(".screen");
+var gameScreen=document.getElementById("gameScreen");
+function showScreen(id){screens.forEach(function(s){s.classList.remove("active");});var target=document.getElementById(id);if(target)target.classList.add("active");}
+document.querySelectorAll("[data-screen]").forEach(function(b){b.addEventListener("click",function(){showScreen(b.getAttribute("data-screen"));});});
+document.querySelectorAll("[data-back]").forEach(function(b){b.addEventListener("click",function(){showScreen("menuScreen");});});
 
-var canvas=document.getElementById("canvas");
-var ctx=canvas.getContext("2d");
+var canvas=document.getElementById("gameCanvas"),ctx=canvas.getContext("2d");
+var scoreEl=document.getElementById("score"),bestEl=document.getElementById("best");
+var overlay=document.getElementById("overlay"),overlayTitle=document.getElementById("overlayTitle"),overlayText=document.getElementById("overlayText");
+var KIBEL_AI_URL="https://snowy-silence-d8f6.creeperekofficial2026.workers.dev";
+var score=0,best=0,running=false,paused=false,gameOver=false,frame=0,speed=3.8,ground=0;
+var player,obstacles=[],lastTime=0,raf=0;
+try{best=Number(localStorage.getItem("toaletowySkoczekRecord")||0)||0;}catch(e){best=0;}
+bestEl.textContent=best;
+var audioCtx=null;
+function sound(freq,duration,type){
+if(document.getElementById("soundSelect").value==="off")return;
+try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();
+var o=audioCtx.createOscillator(),g=audioCtx.createGain(),v=Number(document.getElementById("volumeSelect").value);
+o.type=type||"sine";o.frequency.value=freq;g.gain.setValueAtTime(.08*v,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
+o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration);}catch(e){}
+}
+function resize(){var dpr=Math.min(window.devicePixelRatio||1,2),w=gameScreen.clientWidth,h=gameScreen.clientHeight;canvas.width=Math.max(1,Math.floor(w*dpr));canvas.height=Math.max(1,Math.floor(h*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);ground=h-75;if(player)player.y=Math.min(player.y,ground-player.h);}
+window.addEventListener("resize",resize);
+function reset(){var w=gameScreen.clientWidth,h=gameScreen.clientHeight;score=0;frame=0;speed=3.8;ground=h-75;player={x:Math.max(45,w*.12),y:ground-58,w:44,h:58,vy:0,onGround:true};obstacles=[];scoreEl.textContent="0";bestEl.textContent=String(best);gameOver=false;paused=false;running=true;overlay.classList.remove("show");lastTime=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+function start(){showScreen("gameScreen");resize();reset();sound(660,.08);}
+function jump(){if(!running||paused||gameOver)return;if(player.onGround){player.vy=-15.5;player.onGround=false;sound(520,.09,"triangle");}}
+function pause(){if(!running||gameOver)return;paused=true;running=false;overlayTitle.textContent="Pauza";overlayText.textContent="Gra została wstrzymana.";document.getElementById("resumeButton").style.display="";overlay.classList.add("show");}
+function resume(){if(gameOver)return;paused=false;running=true;overlay.classList.remove("show");lastTime=0;raf=requestAnimationFrame(loop);}
+function endGame(){if(gameOver)return;running=false;gameOver=true;overlayTitle.textContent=score>=1000?"🎉 Wygrana!":"Koniec gry";overlayText.textContent=score>=1000?"Gratulacje! Zdobyto 1000 punktów.":"Twój wynik: "+score+" punktów.";document.getElementById("resumeButton").style.display="none";overlay.classList.add("show");sound(150,.35,"sawtooth");}
+function addObstacle(){var h=39+Math.random()*7;obstacles.push({x:gameScreen.clientWidth+20,y:ground-h,w:42,h:h,passed:false});}
+function drawBackground(w,h){
+var city=document.getElementById("citySelect").value,colors={warsaw:"#38516b",newyork:"#344b67",paris:"#4b526d",tokyo:"#394d69",london:"#45566b",dubai:"#5c536b",rome:"#5b5265",rio:"#35606a"};
+ctx.fillStyle="#8bb4d2";ctx.fillRect(0,0,w,h);ctx.fillStyle=colors[city]||"#38516b";
+for(var i=0;i<12;i++){var bw=35+(i%4)*15,bh=65+(i%5)*20,x=((i*95-frame*speed*.22)%(w+100)+w+100)%(w+100)-50;ctx.fillRect(x,ground-bh-5,bw,bh);}
+ctx.fillStyle="#314d39";ctx.fillRect(0,ground,w,h-ground);ctx.fillStyle="#8bb4d2";ctx.fillRect(0,ground,w,5);
+var weather=document.getElementById("weatherSelect").value;
+if(weather==="rain"){ctx.strokeStyle="#d6eaff88";for(var r=0;r<40;r++){var rx=(r*71+frame*4)%w,ry=(r*37+frame*7)%ground;ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-5,ry+12);ctx.stroke();}}
+else if(weather==="snow"){ctx.fillStyle="#fff";for(var s=0;s<28;s++){ctx.beginPath();ctx.arc((s*83+frame*.5)%w,(s*47+frame)%ground,2,0,Math.PI*2);ctx.fill();}}
+else if(weather==="fog"){ctx.fillStyle="#dce8ed55";ctx.fillRect(0,ground-140,w,100);}
+}
+function drawToilet(o){ctx.save();ctx.translate(o.x,o.y);ctx.fillStyle="#f5f7fa";ctx.strokeStyle="#8a9baa";ctx.lineWidth=2;ctx.fillRect(9,0,24,20);ctx.beginPath();ctx.ellipse(21,27,21,12,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#d9e1e9";ctx.beginPath();ctx.moveTo(5,27);ctx.lineTo(10,39);ctx.lineTo(32,39);ctx.lineTo(38,27);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
+function drawPlayer(){ctx.fillStyle="#ffd36b";ctx.fillRect(player.x,player.y,player.w,player.h);ctx.fillStyle="#263b54";ctx.fillRect(player.x+28,player.y+13,6,6);ctx.fillStyle="#fff";ctx.fillRect(player.x+8,player.y+player.h-5,12,5);ctx.fillRect(player.x+28,player.y+player.h-5,12,5);}
+function loop(time){
+if(!running)return;var dt=lastTime?Math.min((time-lastTime)/16.67,2):1;lastTime=time;frame+=dt;var w=gameScreen.clientWidth,h=gameScreen.clientHeight;
+ctx.clearRect(0,0,w,h);drawBackground(w,h);player.vy+=.82*dt;player.y+=player.vy*dt;
+if(player.y+player.h>=ground){player.y=ground-player.h;player.vy=0;player.onGround=true;}
+if(frame%Math.max(48,Math.floor(92-speed*3))<dt)addObstacle();
+obstacles.forEach(function(o){o.x-=speed*dt;drawToilet(o);
+if(!o.passed&&o.x+o.w<player.x){o.passed=true;score++;scoreEl.textContent=String(score);if(score>best){best=score;bestEl.textContent=String(best);try{localStorage.setItem("toaletowySkoczekRecord",String(best));}catch(e){}}if(score>=1000)endGame();}
+var px=player.x+5,py=player.y+5,pw=player.w-10,ph=player.h-5;if(px<o.x+o.w-5&&px+pw>o.x+5&&py<o.y+o.h-4&&py+ph>o.y+8)endGame();
+});
+obstacles=obstacles.filter(function(o){return o.x+o.w>-10;});drawPlayer();if(running)raf=requestAnimationFrame(loop);
+}
 
-var $=function(id){return document.getElementById(id)};
-
-var menu=$("menu");
-var changelogScreen=$("changelogScreen");
-var toolsScreen=$("toolsScreen");
-var pauseScreen=$("pauseScreen");
-var gameOverScreen=$("gameOver");
-var victoryScreen=$("victory");
-var hud=$("hud");
-var controls=$("controls");
-
-var menuTitle=$("menuTitle");
-var menuSubtitle=$("menuSubtitle");
-var languageLabel=$("languageLabel");
-var cityLabel=$("cityLabel");
-var weatherLabel=$("weatherLabel");
-var controlsHint=$("controlsHint");
-var goalHint=$("goalHint");
-
-var changelogTitle=$("changelogTitle");
-var cl_2001_1=$("cl_2001_1");
-var cl_2001_2=$("cl_2001_2");
-var cl_2001_3=$("cl_2001_3");
-var cl_2001_4=$("cl_2001_4");
-var cl_2001_5=$("cl_2001_5");
-var cl_2000_1=$("cl_2000_1");
-
-var toolsTitle=$("toolsTitle");
-var toolGeminiTitle=$("toolGeminiTitle");
-var toolGeminiDesc=$("toolGeminiDesc");
-var toolGithubTitle=$("toolGithubTitle");
-var toolGithubDesc=$("toolGithubDesc");
-
-var pauseTitle=$("pauseTitle");
-var pauseText=$("pauseText");
-var gameOverTitle=$("gameOverTitle");
-var victoryTitle=$("victoryTitle");
-var victoryPoints=$("victoryPoints");
-var victoryText=$("victoryText");
-
-var scoreText=$("scoreText");
-var recordText=$("recordText");
-var finalScore=$("finalScore");
-var bestScore=$("bestScore");
-var bottomBubble=$("bottomBubble");
-
-var startButton=$("startButton");
-var changelogButton=$("changelogButton");
-var closeChangelogButton=$("closeChangelogButton");
-var toolsButton=$("toolsButton");
-var closeToolsButton=$("closeToolsButton");
-var jumpButton=$("jumpButton");
-var pauseButton=$("pauseButton");
-var continueButton=$("continueButton");
-var restartButton=$("restartButton");
-var backButton=$("backButton");
-var pauseMenuButton=$("pauseMenuButton");
-var victoryRestart=$("victoryRestart");
-var victoryMenu=$("victoryMenu");
-
-var citySelect=$("city");
-var weatherSelect=$("weather");
-var languageSelect=$("language");
-
-var WIN_SCORE=1000;
-var width=0;
-var height=0;
-var dpr=1;
-
-var running=false;
-var paused=false;
-var gameEnded=false;
-
-var score=0;
-var record=0;
-var speed=6;
-var frame=0;
-var obstacleTimer=0;
-var animationId=0;
-var lastTime=0;
-
-var selectedCity="warsaw";
-var selectedWeather="sun";
-var selectedLanguage="pl";
-
-var obstacles=[];
-var particles=[];
-
-var player={
-x:75,
-y:0,
-width:44,
-height:58,
-velocityY:0,
-grounded:true
-};
-
-var gravity=0.75;
-var jumpPower=-15;
-
-var translations={
-pl:{
-title:"Toaletowy Skoczek",
-menuTitle:"🚽 TOALETOWY SKOCZEK",
-menuSubtitle:"Przeskakuj kibelki i zostań mistrzem!",
-languageLabel:"🌍 Język",
-cityLabel:"🏙️ Miasto",
-weatherLabel:"🌦️ Pogoda",
-cities:{warsaw:"Warszawa",newyork:"Nowy Jork",paris:"Paryż",tokyo:"Tokio",london:"Londyn",dubai:"Dubaj",rome:"Rzym",rio:"Rio de Janeiro"},
-weathers:{sun:"☀️ Słonecznie",rain:"🌧️ Deszcz",snow:"❄️ Śnieg",fog:"🌫️ Mgła"},
-score:"Punkty",record:"Rekord",jump:"SKOK!",
-start:"ROZPOCZNIJ GRĘ",restart:"ZAGRAJ PONOWNIE",
-changelog:"LOG AKTUALIZACJI",tools:"NARZĘDZIA",backToMenu:"← POWRÓT DO MENU",mainMenu:"MENU GŁÓWNE",
-continueGame:"▶ KONTYNUUJ",
-controlsHint:"Sterowanie: SKOK, dotyk/kliknięcie lub SPACJA.",
-goalHint:"Cel: zdobyć 1000 punktów!",
-cl_2001_1:"• poprawiono licznik rekordów",
-cl_2001_2:"• dodano liquid Glass",
-cl_2001_3:"• dodano log aktualizacji",
-cl_2001_4:"• dodano działalność do innych urządzeń",
-cl_2001_5:"• dodano bąbelek menu",
-cl_2000_1:"• dodano możliwość zmiany języku",
-toolGeminiTitle:"Google Gemini",
-toolGeminiDesc:"Kod gry został napisany dzięki Google Gemini.",
-toolGithubTitle:"GitHub",
-toolGithubDesc:"Gra została opublikowana dzięki GitHub.",
-pauseTitle:"⏸️ PAUZA",pauseText:"Gra została zatrzymana.",
-gameOverTitle:"💥 KONIEC GRY!",result:"Wynik",
-victoryTitle:"🏆 WYGRAŁEŚ!",victoryPoints:"1000 PUNKTÓW!",
-victoryText:"Jesteś legendą Toaletowego Skoczka!",
-bottomBubble:"Kod napisany dzięki Google Gemini • Opublikowano dzięki GitHub"
-},
-en:{
-title:"Toilet Jumper",
-menuTitle:"🚽 TOILET JUMPER",
-menuSubtitle:"Jump over toilets and become a champion!",
-languageLabel:"🌍 Language",
-cityLabel:"🏙️ City",
-weatherLabel:"🌦️ Weather",
-cities:{warsaw:"Warsaw",newyork:"New York",paris:"Paris",tokyo:"Tokyo",london:"London",dubai:"Dubai",rome:"Rome",rio:"Rio de Janeiro"},
-weathers:{sun:"☀️ Sunny",rain:"🌧️ Rain",snow:"❄️ Snow",fog:"🌫️ Fog"},
-score:"Score",record:"Record",jump:"JUMP!",
-start:"START GAME",restart:"PLAY AGAIN",
-changelog:"CHANGELOG",tools:"TOOLS",backToMenu:"← BACK TO MENU",mainMenu:"MAIN MENU",
-continueGame:"▶ CONTINUE",
-controlsHint:"Controls: JUMP, tap/click, or SPACE.",
-goalHint:"Goal: reach 1000 points!",
-cl_2001_1:"• fixed record counter",
-cl_2001_2:"• added Liquid Glass",
-cl_2001_3:"• added changelog",
-cl_2001_4:"• added support for other devices",
-cl_2001_5:"• added menu bubble",
-cl_2000_1:"• added language switching",
-toolGeminiTitle:"Google Gemini",
-toolGeminiDesc:"The game code was written thanks to Google Gemini.",
-toolGithubTitle:"GitHub",
-toolGithubDesc:"The game was published thanks to GitHub.",
-pauseTitle:"⏸️ PAUSE",pauseText:"The game has been paused.",
-gameOverTitle:"💥 GAME OVER!",result:"Score",
-victoryTitle:"🏆 YOU WON!",victoryPoints:"1000 POINTS!",
-victoryText:"You are a legend of Toilet Jumper!",
-bottomBubble:"Code written thanks to Google Gemini • Published thanks to GitHub"
-},
-de:{
-title:"Toiletten-Springer",
-menuTitle:"🚽 TOILETTEN-SPRINGER",
-menuSubtitle:"Springe über Toiletten und werde Meister!",
-languageLabel:"🌍 Sprache",
-cityLabel:"🏙️ Stadt",
-weatherLabel:"🌦️ Wetter",
-cities:{warsaw:"Warschau",newyork:"New York",paris:"Paris",tokyo:"Tokio",london:"London",dubai:"Dubai",rome:"Rom",rio:"Rio de Janeiro"},
-weathers:{sun:"☀️ Sonnig",rain:"🌧️ Regen",snow:"❄️ Schnee",fog:"🌫️ Nebel"},
-score:"Punkte",record:"Rekord",jump:"SPRINGEN!",
-start:"SPIEL STARTEN",restart:"NOCHMAL SPIELEN",
-changelog:"CHANGELOG",tools
-function loadRecord(){
+/* KIBEL AI: czat, przykładowe pytania i połączenie z Workerem */
+var aiChat=document.getElementById("kibelAIChat"),aiInput=document.getElementById("kibelAIInput");
+var aiStatus=document.getElementById("kibelAIStatus"),aiSend=document.getElementById("kibelAISend"),aiMic=document.getElementById("kibelAIMicrophone");
+var examplesButton=document.getElementById("kibelAIExamples"),examplesList=document.getElementById("kibelAIExamplesList");
+var aiBusy=false,aiHistory=[];
+function aiAddMessage(text,who){var el=document.createElement("div");el.className="kibel-ai-message "+who;el.textContent=text;aiChat.appendChild(el);aiChat.scrollTop=aiChat.scrollHeight;}
+function localAnswer(message){
+var q=message.toLowerCase();
+if(q.includes("dzięki czemu")&&q.includes("powstał")||q.includes("jak powstał kibel ai"))return "Kibel AI powstał jako asystent gry Toaletowy Skoczek. Strona wysyła pytania do skonfigurowanego serwera Cloudflare Worker. Nie mogę potwierdzić dokładnej nazwy modelu AI bez sprawdzenia konfiguracji Workera.";
+if(q.includes("opini"))return "Aby wysłać opinię, naciśnij w menu gry przycisk „Wyślij opinię”. Otworzy się strona formularza opinii.";
+if(q.includes("ustawien"))return "Otwórz „Ustawienia”, wybierz interesujące Cię opcje, a następnie naciśnij „Zapisz ustawienia”.";
+if(q.includes("1000")||q.includes("punkt"))return "Za każdą ominiętą toaletę otrzymujesz 1 punkt. Przeskakuj przeszkody, aby dotrzeć do 1000 punktów.";
+if(q.includes("dźwięk")||q.includes("glos")||q.includes("głoś"))return "W „Ustawieniach” wybierz Dźwięk: Włączony oraz ustaw preferowaną głośność. Zapisz zmiany.";
+if(q.includes("rekord"))return "Najlepszy wynik jest zapisywany w pamięci lokalnej przeglądarki na tym urządzeniu.";
+if(q.includes("komputer")||q.includes("sterow"))return "Na komputerze skacz klawiszem Spacja albo strzałką w górę. Pauzę włączysz klawiszem P lub Esc.";
+if(q.includes("nowego")||q.includes("2.0.0.2"))return "W wersji 2.0.0.2 dodano Kibel AI, czat, obsługę mikrofonu w zgodnych przeglądarkach, przykładowe pytania oraz zapisywanie ustawień.";
+return null;
+}
+async function askKibelAI(){
+var message=aiInput.value.trim();if(!message||aiBusy)return;
+aiInput.value="";aiAddMessage(message,"user");aiBusy=true;aiSend.disabled=true;aiStatus.textContent="Kibel AI przygotowuje odpowiedź...";
+var local=localAnswer(message);
+if(local){aiAddMessage(local,"bot");aiHistory.push({role:"user",content:message},{role:"assistant",content:local});aiHistory=aiHistory.slice(-12);aiBusy=false;aiSend.disabled=false;aiStatus.textContent="Odpowiedź z lokalnej pomocy gry.";return;}
 try{
-var val=Number(localStorage.getItem("toaletowySkoczekRecord"));
-return Number.isFinite(val)&&val>=0?Math.floor(val):0;
-}catch(e){return 0}
+var response=await fetch(KIBEL_AI_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:message,history:aiHistory})});
+var data=await response.json();if(!response.ok)throw new Error(data.error||"Błąd połączenia ("+response.status+").");
+if(!data.answer)throw new Error("Serwer nie zwrócił odpowiedzi.");
+aiAddMessage(data.answer,"bot");aiHistory.push({role:"user",content:message},{role:"assistant",content:data.answer});aiHistory=aiHistory.slice(-12);aiStatus.textContent="Odpowiedź otrzymana.";
+}catch(error){aiAddMessage("Nie udało się połączyć z Kibel AI. Sprawdź połączenie i spróbuj ponownie.","bot");aiStatus.textContent="Błąd połączenia z asystentem.";}
+finally{aiBusy=false;aiSend.disabled=false;}
 }
+aiSend.addEventListener("click",askKibelAI);
+aiInput.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();askKibelAI();}});
+examplesButton.addEventListener("click",function(){var open=examplesList.style.display!=="flex";examplesList.style.display=open?"flex":"none";examplesButton.setAttribute("aria-expanded",String(open));});
+document.querySelectorAll(".ai-example").forEach(function(button){button.addEventListener("click",function(){if(aiBusy)return;aiInput.value=button.textContent;askKibelAI();});});
+var SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognition){var recognition=new SpeechRecognition();recognition.lang="pl-PL";recognition.interimResults=false;recognition.maxAlternatives=1;
+recognition.onstart=function(){aiStatus.textContent="Słucham...";aiMic.disabled=true;};
+recognition.onresult=function(event){aiInput.value=event.results[0][0].transcript;aiStatus.textContent="Rozpoznano mowę. Wysyłam wiadomość...";askKibelAI();};
+recognition.onerror=function(){aiStatus.textContent="Nie udało się rozpoznać mowy. Możesz napisać wiadomość.";};
+recognition.onend=function(){aiMic.disabled=false;};aiMic.addEventListener("click",function(){try{recognition.start();}catch(e){aiStatus.textContent="Mikrofon jest już uruchomiony.";}});}
+else{aiMic.addEventListener("click",function(){aiStatus.textContent="Ta przeglądarka nie obsługuje rozpoznawania mowy. Możesz korzystać z czatu tekstowego.";});}
 
-function saveRecord(){
-if(score>record){
-record=score;
-try{localStorage.setItem("toaletowySkoczekRecord",String(record))}
-catch(e){}
-}
-updateHUD();
-}
-
-record=loadRecord();
-
-function groundY(){
-return height-Math.max(115,height*.17);
-}
-
-function streetY(){
-return groundY()+50;
-}
-
-function resizeCanvas(){
-width=window.innerWidth;
-height=window.innerHeight;
-dpr=Math.min(window.devicePixelRatio||1,2);
-canvas.width=Math.floor(width*dpr);
-canvas.height=Math.floor(height*dpr);
-ctx.setTransform(dpr,0,0,dpr,0,0);
-player.x=Math.max(40,Math.min(110,width*0.12));
-var floor=streetY();
-if(player.grounded||player.y>floor-player.height){
-player.y=floor-player.height;
-player.grounded=true;
-}
-for(var i=0;i<obstacles.length;i++){
-obstacles[i].y=floor-obstacles[i].h;
-}
-if(!running)draw();
-}
-
-window.addEventListener("resize",resizeCanvas);
-window.addEventListener("orientationchange",function(){
-setTimeout(resizeCanvas,120);
+document.getElementById("startButton").addEventListener("click",start);
+document.getElementById("feedbackButton").addEventListener("click",function(){window.location.href="https://lubiekiblegry.github.io/feedback/";});
+document.getElementById("betaButton").addEventListener("click",function(){window.location.href="https://lubiekiblegry.github.io/toaletowyskoczek-beta-/";});
+document.getElementById("jumpButton").addEventListener("click",jump);
+document.getElementById("pauseButton").addEventListener("click",pause);
+document.getElementById("resumeButton").addEventListener("click",resume);
+document.getElementById("restartButton").addEventListener("click",function(){reset();});
+document.getElementById("menuButton").addEventListener("click",function(){running=false;paused=false;overlay.classList.remove("show");showScreen("menuScreen");});
+gameScreen.addEventListener("pointerdown",function(e){if(e.target===canvas)jump();});
+window.addEventListener("keydown",function(e){var key=e.key;
+if([" ","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(key)>=0)e.preventDefault();
+if(!gameScreen.classList.contains("active")){if(key==="Enter"||key===" "){var focused=document.activeElement;if(focused&&focused.tagName==="BUTTON")focused.click();}return;}
+if(key===" "||key==="ArrowUp"||key==="Enter"||key.toLowerCase()==="a")jump();
+else if(key.toLowerCase()==="p"||key==="Escape"||key==="Backspace"){if(paused)resume();else pause();}
+else if(key==="ArrowLeft"||key==="ArrowRight"){var buttons=Array.prototype.slice.call(document.querySelectorAll("#gameScreen button")),i=buttons.indexOf(document.activeElement);buttons[(i+(key==="ArrowRight"?1:buttons.length-1))%buttons.length].focus();}
 });
 
-window.addEventListener("storage",function(e){
-if(e.key==="toaletowySkoczekRecord"){
-record=Math.max(record,loadRecord());
-updateHUD();
-}
-});
-
-function random(min,max){
-return Math.random()*(max-min)+min;
-}
-
-function updateHUD(){
-var t=translations[selectedLanguage]||translations.pl;
-scoreText.textContent=t.score+": "+score;
-recordText.textContent=t.record+": "+record;
-finalScore.textContent=t.result+": "+score;
-bestScore.textContent=t.record+": "+record;
-}
-
-function translateInterface(){
-var t=translations[selectedLanguage]||translations.pl;
-document.documentElement.lang=selectedLanguage;
-document.title=t.title;
-
-menuTitle.textContent=t.menuTitle;
-menuSubtitle.textContent=t.menuSubtitle;
-languageLabel.textContent=t.languageLabel;
-cityLabel.textContent=t.cityLabel;
-weatherLabel.textContent=t.weatherLabel;
-
-$("cityWarsaw").textContent=t.cities.warsaw;
-$("cityNewYork").textContent=t.cities.newyork;
-$("cityParis").textContent=t.cities.paris;
-$("cityTokyo").textContent=t.cities.tokyo;
-$("cityLondon").textContent=t.cities.london;
-$("cityDubai").textContent=t.cities.dubai;
-$("cityRome").textContent=t.cities.rome;
-$("cityRio").textContent=t.cities.rio;
-
-$("weatherSun").textContent=t.weathers.sun;
-$("weatherRain").textContent=t.weathers.rain;
-$("weatherSnow").textContent=t.weathers.snow;
-$("weatherFog").textContent=t.weathers.fog;
-
-jumpButton.textContent=t.jump;
-startButton.textContent="▶ "+t.start;
-restartButton.textContent="🔄 "+t.restart;
-victoryRestart.textContent="🔄 "+t.restart;
-changelogButton.textContent="📋 "+t.changelog;
-toolsButton.textContent="🛠️ "+t.tools;
-closeChangelogButton.textContent=t.backToMenu;
-closeToolsButton.textContent=t.backToMenu;
-backButton.textContent=t.mainMenu;
-pauseMenuButton.textContent=t.mainMenu;
-victoryMenu.textContent=t.mainMenu;
-continueButton.textContent=t.continueGame;
-
-controlsHint.textContent=t.controlsHint;
-goalHint.textContent=t.goalHint;
-
-changelogTitle.textContent="📋 "+t.changelog;
-cl_2001_1.textContent=t.cl_2001_1;
-cl_2001_2.textContent=t.cl_2001_2;
-cl_2001_3.textContent=t.cl_2001_3;
-cl_2001_4.textContent=t.cl_2001_4;
-cl_2001_5.textContent=t.cl_2001_5;
-cl_2000_1.textContent=t.cl_2000_1;
-
-toolsTitle.textContent="🛠️ "+t.tools;
-toolGeminiTitle.textContent=t.toolGeminiTitle;
-toolGeminiDesc.textContent=t.toolGeminiDesc;
-toolGithubTitle.textContent=t.toolGithubTitle;
-toolGithubDesc.textContent=t.toolGithubDesc;
-
-pauseTitle.textContent=t.pauseTitle;
-pauseText.textContent=t.pauseText;
-gameOverTitle.textContent=t.gameOverTitle;
-victoryTitle.textContent=t.victoryTitle;
-victoryPoints.textContent=t.victoryPoints;
-victoryText.textContent=t.victoryText;
-bottomBubble.textContent=t.bottomBubble;
-
-updateHUD();
-}
-
-function showOnly(screen){
-[menu,changelogScreen,toolsScreen,pauseScreen,gameOverScreen,victoryScreen].forEach(function(item){
-item.classList.add("hidden");
-});
-if(screen)screen.classList.remove("hidden");
-}
-
-function drawSky(){
-var gradient=ctx.createLinearGradient(0,0,0,height);
-if(selectedWeather==="sun"){
-gradient.addColorStop(0,"#42b7ff");
-gradient.addColorStop(1,"#d6f4ff");
-}else if(selectedWeather==="rain"){
-gradient.addColorStop(0,"#526b80");
-gradient.addColorStop(1,"#a5b8c5");
-}else if(selectedWeather==="snow"){
-gradient.addColorStop(0,"#829fb8");
-gradient.addColorStop(1,"#edf7ff");
-}else{
-gradient.addColorStop(0,"#9daeb6");
-gradient.addColorStop(1,"#dbe1e4");
-}
-ctx.fillStyle=gradient;
-ctx.fillRect(0,0,width,height);
-}
-
-function drawSun(){
-if(selectedWeather!=="sun")return;
-ctx.fillStyle="#ffe45c";
-ctx.beginPath();
-ctx.arc(Math.max(70,width-80),90,38,0,Math.PI*2);
-ctx.fill();
-}
-
-function drawCloud(x,y,s){
-ctx.save();
-ctx.translate(x,y);
-ctx.scale(s,s);
-ctx.fillStyle="rgba(255,255,255,.85)";
-ctx.beginPath();
-ctx.arc(0,0,20,0,Math.PI*2);
-ctx.arc(25,-10,28,0,Math.PI*2);
-ctx.arc(55,0,21,0,Math.PI*2);
-ctx.fill();
-ctx.restore();
-}
-
-function drawClouds(){
-drawCloud((width*.15-frame*.25)%(width+150),100,.9);
-drawCloud((width*.55-frame*.17)%(width+150),150,.7);
-drawCloud((width*.85-frame*.20)%(width+150),75,1);
-}
-
-function drawBuildings(){
-var base=groundY();
-var palettes={
-warsaw:["#667e90","#7893a5"],
-newyork:["#526c83","#71889b"],
-paris:["#b58e75","#c5a48d"],
-tokyo:["#657e9d","#8a9db5"],
-london:["#77818b","#a0a4a5"],
-dubai:["#b69d7a","#d0b48b"],
-rome:["#b58b6c","#d1a687"],
-rio:["#6f8c78","#91a987"]
-};
-var palette=palettes[selectedCity]||palettes.warsaw;
-var bw=75;
-var offset=(frame*speed*.15)%bw;
-for(var x=-bw;x<width+bw;x+=bw){
-var index=Math.floor((x+offset+1000)/bw);
-var h=100+Math.abs((index*53)%130);
-if(selectedCity==="newyork"||selectedCity==="dubai")h+=45;
-if(selectedCity==="paris")h-=20;
-ctx.fillStyle=palette[Math.abs(index)%2];
-ctx.fillRect(x-offset,base-h,bw-5,h);
-ctx.fillStyle="rgba(255,235,170,.7)";
-for(var wy=base-h+15;wy<base-15;wy+=25){
-for(var wx=x-offset+10;wx<x-offset+bw-15;wx+=22){
-ctx.fillRect(wx,wy,9,12);
-}
-}
-}
-}
-
-function drawLandmark(){
-var base=groundY();
-var x=width*.70;
-ctx.save();
-if(selectedCity==="warsaw"){
-ctx.fillStyle="#dfe6eb";
-ctx.fillRect(x,base-205,60,205);
-ctx.fillRect(x+18,base-235,25,30);
-ctx.fillRect(x+28,base-265,5,30);
-}else if(selectedCity==="paris"){
-ctx.strokeStyle="#574a40";
-ctx.lineWidth=8;
-ctx.beginPath();
-ctx.moveTo(x,base);
-ctx.lineTo(x+35,base-220);
-ctx.lineTo(x+70,base);
-ctx.stroke();
-}else if(selectedCity==="newyork"){
-ctx.fillStyle="#49657c";
-ctx.fillRect(x,base-205,70,205);
-ctx.beginPath();
-ctx.moveTo(x,base-205);
-ctx.lineTo(x+35,base-270);
-ctx.lineTo(x+70,base-205);
-ctx.fill();
-}else if(selectedCity==="tokyo"){
-ctx.fillStyle="#f2f2f2";
-ctx.fillRect(x+25,base-210,12,210);
-ctx.fillRect(x+12,base-160,38,8);
-ctx.fillRect(x+12,base-110,38,8);
-ctx.fillRect(x+12,base-60,38,8);
-}else if(selectedCity==="london"){
-ctx.fillStyle="#d4b35c";
-ctx.fillRect(x,base-175,75,175);
-ctx.fillRect(x+15,base-205,45,30);
-}else if(selectedCity==="dubai"){
-ctx.fillStyle="#d5bd92";
-ctx.beginPath();
-ctx.moveTo(x+10,base);
-ctx.lineTo(x+35,base-320);
-ctx.lineTo(x+60,base);
-ctx.fill();
-}else if(selectedCity==="rome"){
-ctx.fillStyle="#c49b76";
-ctx.fillRect(x,base-95,85,95);
-}else if(selectedCity==="rio"){
-ctx.fillStyle="#728d7c";
-ctx.beginPath();
-ctx.arc(x+35,base-165,45,0,Math.PI*2);
-ctx.fill();
-}
-ctx.restore();
-}
-
-function drawGround(){
-var y=groundY();
-var midStreet=streetY();
-ctx.fillStyle="#4c9a45";
-ctx.fillRect(0,y,width,18);
-ctx.fillStyle="#777";
-ctx.fillRect(0,y+18,width,height-y);
-ctx.fillStyle="#c2c2c2";
-for(var x=-100;x<width+100;x+=90){
-var lineX=(x-frame*speed)%(width+90);
-ctx.fillRect(lineX,midStreet-2,38,5);
-}
-}
-
-function drawPlayer(){
-var p=player;
-ctx.save();
-ctx.fillStyle="#ffcc85";
-ctx.fillRect(p.x+9,p.y,29,29);
-ctx.fillStyle="#54351f";
-ctx.fillRect(p.x+8,p.y,30,7);
-ctx.fillStyle="#171717";
-ctx.fillRect(p.x+17,p.y+12,4,5);
-ctx.fillRect(p.x+29,p.y+12,4,5);
-ctx.strokeStyle="#9d3d35";
-ctx.lineWidth=2;
-ctx.beginPath();
-ctx.arc(p.x+25,p.y+18,6,.15,Math.PI-.15);
-ctx.stroke();
-ctx.fillStyle="#168bd0";
-ctx.fillRect(p.x+5,p.y+29,38,22);
-ctx.fillStyle="#ffcc85";
-ctx.fillRect(p.x,p.y+31,7,17);
-ctx.fillRect(p.x+41,p.y+31,7,17);
-ctx.fillStyle="#273c91";
-ctx.fillRect(p.x+7,p.y+51,14,7);
-ctx.fillRect(p.x+28,p.y+51,14,7);
-ctx.restore();
-}
-
-function drawToilet(x,y,s){
-ctx.save();
-ctx.translate(x,y);
-ctx.scale(s,s);
-ctx.fillStyle="rgba(0,0,0,.22)";
-ctx.fillRect(0,68,65,5);
-ctx.fillStyle="#e9f2f7";
-ctx.fillRect(35,0,25,35);
-ctx.fillStyle="#fff";
-ctx.fillRect(32,-5,31,7);
-ctx.fillStyle="#fff";
-ctx.beginPath();
-ctx.moveTo(5,30);
-ctx.lineTo(52,30);
-ctx.lineTo(58,48);
-ctx.quadraticCurveTo(57,69,35,70);
-ctx.lineTo(18,70);
-ctx.quadraticCurveTo(2,65,5,30);
-ctx.fill();
-ctx.fillStyle="#c8dce7";
-ctx.beginPath();
-ctx.ellipse(28,35,28,9,0,0,Math.PI*2);
-ctx.fill();
-ctx.fillStyle="#dce9ef";
-ctx.fillRect(18,64,27,7);
-ctx.restore();
-}
-
-function drawWeather(){
-if(selectedWeather==="rain"){
-ctx.strokeStyle="rgba(220,240,255,.55)";
-ctx.lineWidth=2;
-for(var i=0;i<70;i++){
-var x=(i*97+frame*5)%width;
-var y=(i*53+frame*9)%height;
-ctx.beginPath();
-ctx.moveTo(x,y);
-ctx.lineTo(x-5,y+15);
-ctx.stroke();
-}
-}else if(selectedWeather==="snow"){
-ctx.fillStyle="rgba(255,255,255,.8)";
-for(var j=0;j<45;j++){
-var sx=(j*79+Math.sin(frame*.02+j)*15)%width;
-var sy=(j*47+frame*1.5)%height;
-ctx.beginPath();
-ctx.arc(sx,sy,2+(j%3),0,Math.PI*2);
-ctx.fill();
-}
-}else if(selectedWeather==="fog"){
-ctx.fillStyle="rgba(235,240,240,.22)";
-for(var k=0;k<5;k++){
-ctx.fillRect(0,k*height/5+Math.sin(frame*.01+k)*10,width,35);
-}
-}
-}
-
-function drawObstacles(){
-var floorY=streetY();
-obstacles.forEach(function(o){
-drawToilet(o.x,floorY-o.h,1);
-});
-}
-
-function draw(){
-if(!ctx||!width||!height)return;
-drawSky();
-drawSun();
-drawClouds();
-drawBuildings();
-drawLandmark();
-drawGround();
-drawObstacles();
-drawPlayer();
-drawWeather();
-drawParticles();
-}
-
-function spawnParticles(){
-for(var i=0;i<10;i++){
-particles.push({
-x:player.x+20,
-y:player.y+player.height,
-vx:random(-3,3),
-vy:random(-4,-1),
-life:25
-});
-}
-}
-
-function jump(){
-if(!running||paused||gameEnded)return;
-if(player.grounded){
-player.velocityY=jumpPower;
-player.grounded=false;
-spawnParticles();
-}
-}
-
-function createObstacle(){
-var h=72;
-var y=streetY()-h;
-obstacles.push({x:width+30,y:y,w:65,h:h,passed:false});
-}
-
-function updatePlayer(delta){
-player.velocityY+=gravity*delta;
-player.y+=player.velocityY*delta;
-var floor=streetY()-player.height;
-if(player.y>=floor){
-player.y=floor;
-player.velocityY=0;
-player.grounded=true;
-}
-}
-
-function updateObstacles(delta){
-obstacleTimer+=delta;
-var interval=Math.max(48,95-score*.035);
-if(obstacleTimer>interval){
-createObstacle();
-obstacleTimer=0;
-}
-for(var i=obstacles.length-1;i>=0;i--){
-var o=obstacles[i];
-o.x-=speed*delta;
-o.y=streetY()-o.h;
-if(!o.passed&&o.x+o.w<player.x){
-o.passed=true;
-score=Math.min(WIN_SCORE,score+1);
-saveRecord();
-}
-if(o.x+o.w<0)obstacles.splice(i,1);
-}
-}
-
-function checkCollision(){
-var px=player.x+7;
-var py=player.y+5;
-var pw=player.width-14;
-var ph=player.height-7;
-for(var i=0;i<obstacles.length;i++){
-var o=obstacles[i];
-var oy=streetY()-o.h;
-if(px<o.x+o.w-7&&px+pw>o.x+8&&py<oy+o.h-5&&py+ph>oy+15){
-endGame();
-return;
-}
-}
-}
-
-function updateParticles(delta){
-for(var i=particles.length-1;i>=0;i--){
-var p=particles[i];
-p.x+=p.vx*delta;
-p.y+=p.vy*delta;
-p.life-=delta;
-if(p.life<=0)particles.splice(i,1);
-}
-}
-
-function drawParticles(){
-particles.forEach(function(p){
-ctx.globalAlpha=Math.max(0,p.life/25);
-ctx.fillStyle="#ffe34c";
-ctx.fillRect(p.x,p.y,5,5);
-});
-ctx.globalAlpha=1;
-}
-
-function update(delta){
-if(!running||paused||gameEnded)return;
-frame+=delta;
-speed=Math.min(12,6+score*.006);
-updatePlayer(delta);
-updateObstacles(delta);
-updateParticles(delta);
-checkCollision();
-if(score>=WIN_SCORE)winGame();
-}
-
-function gameLoop(timestamp){
-if(!running||paused)return;
-var delta=lastTime?Math.min((timestamp-lastTime)/16.67,2):1;
-lastTime=timestamp;
-update(delta);
-draw();
-if(running&&!paused)animationId=requestAnimationFrame(gameLoop);
-}
-
-function startGame(){
-cancelAnimationFrame(animationId);
-record=Math.max(record,loadRecord());
-score=0;
-speed=6;
-frame=0;
-obstacleTimer=0;
-obstacles=[];
-particles=[];
-player.y=streetY()-player.height;
-player.velocityY=0;
-player.grounded=true;
-running=true;
-paused=false;
-gameEnded=false;
-lastTime=0;
-showOnly(null);
-hud.classList.remove("hidden");
-controls.classList.remove("hidden");
-pauseButton.classList.remove("hidden");
-updateHUD();
-animationId=requestAnimationFrame(gameLoop);
-}
-
-function endGame(){
-if(gameEnded)return;
-gameEnded=true;
-running=false;
-paused=false;
-cancelAnimationFrame(animationId);
-saveRecord();
-hud.classList.add("hidden");
-controls.classList.add("hidden");
-pauseButton.classList.add("hidden");
-updateHUD();
-showOnly(gameOverScreen);
-draw();
-}
-
-function winGame(){
-if(gameEnded)return;
-score=WIN_SCORE;
-saveRecord();
-gameEnded=true;
-running=false;
-paused=false;
-cancelAnimationFrame(animationId);
-hud.classList.add("hidden");
-controls.classList.add("hidden");
-pauseButton.classList.add("hidden");
-showOnly(victoryScreen);
-draw();
-}
-
-function pauseGame(){
-if(!running||paused||gameEnded)return;
-paused=true;
-cancelAnimationFrame(animationId);
-showOnly(pauseScreen);
-}
-
-function resumeGame(){
-if(!running||!paused)return;
-paused=false;
-showOnly(null);
-lastTime=0;
-animationId=requestAnimationFrame(gameLoop);
-}
-
-function returnToMenu(){
-running=false;
-paused=false;
-gameEnded=false;
-cancelAnimationFrame(animationId);
-hud.classList.add("hidden");
-controls.classList.add("hidden");
-pauseButton.classList.add("hidden");
-showOnly(menu);
-draw();
-}
-
-function setOptions(){
-selectedCity=citySelect.value;
-selectedWeather=weatherSelect.value;
-selectedLanguage=languageSelect.value;
-translateInterface();
-draw();
-}
-
-startButton.addEventListener("click",function(){
-setOptions();
-startGame();
-});
-
-changelogButton.addEventListener("click",function(){
-showOnly(changelogScreen);
-});
-
-closeChangelogButton.addEventListener("click",function(){
-showOnly(menu);
-});
-
-toolsButton.addEventListener("click",function(){
-showOnly(toolsScreen);
-});
-
-closeToolsButton.addEventListener("click",function(){
-showOnly(menu);
-});
-
-jumpButton.addEventListener("pointerdown",function(e){
-e.preventDefault();
-jump();
-});
-jumpButton.addEventListener("click",function(e){
-if(e.detail===0)jump();
-});
-
-pauseButton.addEventListener("click",pauseGame);
-continueButton.addEventListener("click",resumeGame);
-restartButton.addEventListener("click",startGame);
-backButton.addEventListener("click",returnToMenu);
-pauseMenuButton.addEventListener("click",returnToMenu);
-victoryRestart.addEventListener("click",startGame);
-victoryMenu.addEventListener("click",returnToMenu);
-
-citySelect.addEventListener("change",function(){
-selectedCity=citySelect.value;
-draw();
-});
-
-weatherSelect.addEventListener("change",function(){
-selectedWeather=weatherSelect.value;
-draw();
-});
-
-languageSelect.addEventListener("change",function(){
-selectedLanguage=languageSelect.value;
-translateInterface();
-});
-
-window.addEventListener("keydown",function(event){
-if(event.code==="Space"||event.code==="ArrowUp"||event.code==="KeyW"){
-event.preventDefault();
-jump();
-}
-if(event.code==="Escape"){
-if(!changelogScreen.classList.contains("hidden")||!toolsScreen.classList.contains("hidden"))showOnly(menu);
-else if(running&&!paused)pauseGame();
-else if(paused)resumeGame();
-}
-if(event.code==="Enter"&&gameEnded)startGame();
-});
-
-canvas.addEventListener("pointerdown",function(){
-jump();
-});
-
-document.addEventListener("visibilitychange",function(){
-if(document.hidden&&running&&!paused)pauseGame();
-});
-
-function initialize(){
-resizeCanvas();
-translateInterface();
-updateHUD();
-draw();
-}
-
-initialize();
-
+/* USTAWIENIA: zapis, odczyt i przywracanie */
+var SETTINGS_KEY="toaletowySkoczekSettings";
+var defaultSettings={language:"pl",city:"warsaw",weather:"sun",device:"phone",sound:"on",volume:"0.75",access:"off"};
+var settingsIds={language:"languageSelect",city:"citySelect",weather:"weatherSelect",device:"deviceSelect",sound:"soundSelect",volume:"volumeSelect",access:"accessSelect"};
+var settingsStatus=document.getElementById("settingsStatus");
+function updateJumpButton(){var device=document.getElementById("deviceSelect").value;document.getElementById("jumpButton").textContent=(device==="tv"||device==="console")?"OK / SKOK":"SKOK!";}
+function updateSettingsStatus(message){settingsStatus.textContent=message;}
+function loadSettings(){var saved={};try{var raw=localStorage.getItem(SETTINGS_KEY);saved=raw?JSON.parse(raw):{};if(!saved||typeof saved!=="object"||Array.isArray(saved))saved={};}catch(e){saved={};}
+Object.keys(settingsIds).forEach(function(key){var select=document.getElementById(settingsIds[key]),candidate=saved[key],valid=Array.from(select.options).some(function(option){return option.value===candidate;});select.value=valid?candidate:defaultSettings[key];});updateJumpButton();}
+function saveSettings(){var settings={};Object.keys(settingsIds).forEach(function(key){settings[key]=document.getElementById(settingsIds[key]).value;});try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));updateSettingsStatus("✅ Ustawienia zapisane!");}catch(e){updateSettingsStatus("❌ Nie udało się zapisać ustawień w tej przeglądarce.");}}
+function resetSettings(){Object.keys(settingsIds).forEach(function(key){document.getElementById(settingsIds[key]).value=defaultSettings[key];});updateJumpButton();saveSettings();updateSettingsStatus("↩ Przywrócono ustawienia domyślne.");}
+document.getElementById("saveSettingsButton").addEventListener("click",saveSettings);
+document.getElementById("resetSettingsButton").addEventListener("click",resetSettings);
+document.getElementById("deviceSelect").addEventListener("change",updateJumpButton);
+loadSettings();
 })();
 </script>
 </body>
