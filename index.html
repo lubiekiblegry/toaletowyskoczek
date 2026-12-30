@@ -911,38 +911,6 @@ updateSettingsStatus("↩ Przywrócono ustawienia domyślne.");
 document.getElementById("deviceSelect").addEventListener("change",updateJumpButton);
 loadSettings();
 
-/* NOWOROCZNY EASTER EGG 2027 */
-(function(){
-const logo=document.querySelector("#menuScreen h1");
-const key="noworocznyEgg2027";
-const clicks="noworoczneKlikniecia2027";
-const start=new Date(2026,11,27);
-const end=new Date(2027,0,8);
-const now=new Date();
-
-if(now>=end){
-if(localStorage.getItem(key)==="1"&&now.toDateString()===end.toDateString()){
-alert("🎆 Noworoczna niespodzianka dobiegła końca! Do zobaczenia za kolejny rok!");
-localStorage.removeItem(key);
-}
-return;
-}
-
-if(now<start||!logo||localStorage.getItem(key)==="1")return;
-
-let count=Number(localStorage.getItem(clicks))||0;
-logo.addEventListener("click",function(){
-count++;
-localStorage.setItem(clicks,count);
-if(count>=7){
-localStorage.setItem(key,"1");
-localStorage.removeItem(clicks);
-alert("🎉 Szczęśliwego Nowego Roku 2027! Dużo radości i świetnej zabawy w Toaletowym Skoczku! 🚽🎆");
-}
-});
-})();
-
-})();
 </script>
 </body>
 </html>
