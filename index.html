@@ -911,6 +911,12 @@ updateSettingsStatus("↩ Przywrócono ustawienia domyślne.");
 document.getElementById("deviceSelect").addEventListener("change",updateJumpButton);
 loadSettings();
 
+document.getElementById("deviceSelect").addEventListener("change",updateJumpButton);
+document.getElementById("saveSettingsButton").addEventListener("click",saveSettings);
+document.getElementById("resetSettingsButton").addEventListener("click",resetSettings);
+loadSettings();
+
+})();
 </script>
 </body>
 </html>
